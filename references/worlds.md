@@ -1,6 +1,6 @@
 # The world library
 
-`assets/library/worlds.js` is included in every build. It holds fourteen ready-made worlds. A world is the 3D half of a scene: camera poses, the `build` function, labels pinned to 3D points, and framing. You supply the other half: id, title, beats, text.
+`assets/library/worlds.js` is included in every build. It holds fourteen ready-made worlds, and `assets/library/worlds2.js` (also included in every build) holds twelve more: twenty-six in all. A world is the 3D half of a scene: camera poses, the `build` function, labels pinned to 3D points, and framing. You supply the other half: id, title, beats, text.
 
 See them all: `scripts/build.sh out/gallery.html "World gallery" assets/examples/gallery.js`, then open `out/gallery.local.html`. `assets/examples/gallery.js` is also the shortest example of using each one.
 
@@ -43,12 +43,24 @@ Give the scene as many beats as the world animates (the "beats" column). Fewer i
 | `ribbons` | Three glowing curves over the sea, one per beat: a straight line, an exponential, and one that turns vertical with a column of light | 3 | 3: one at the end of each curve |
 | `pier` | A hundred pillars on a wooden pier, eight of them tall beacons. On beat 1 they slide together into a tenth of the length and glow | 3 | 10: the eight beacons, then the two ends |
 | `hangingSun` | A small sun hanging by a thread over one person standing on a rock in a dark sea. The camera drifts round over the beats; on the last the thread frays | 4 | none |
+| `bridge` | Two rocks and a cable-stayed bridge built between them: towers rise, the deck runs out from both sides until it meets, then cables and lights | 3 | 3: left bank, right bank, the span |
+| `tree` | A tree grows from a rock in the sea, two levels of branches per beat, then its tips light. Option `seed` changes its shape | 3 | 3: root, branches, new growth |
+| `orbit` | A sun and its planets in space. One planet, then three, then five, then a belt of thousands. Labels follow the planets | 4 | 4: three planets, then the belt |
+| `network` | Points of light over a night sea that link up: a handful, half the web, then all of it with signals running along the links | 3 | 3: first node, a hub, the far edge |
+| `balance` | A tall scale on a rock. The left pan is loaded and drops, a glowing weight lands on the right and outweighs it, then the beam settles level | 3 | 3: left pan, right pan, the beam |
+| `mountain` | A peak in the sea with a trail of lights that climbs it one stretch per beat while night turns to morning | 3 | 4: start, two camps, summit |
+| `lanterns` | Paper lanterns rising off a calm night sea: one, then dozens, then about nine hundred | 3 | 3: one caption per beat, shown in turn |
+| `dominoes` | A curving line of dominoes on a causeway. A third fall on each beat and the last lights a beacon | 3 | 3: first push, chain reaction, outcome |
+| `gates` | A pier that forks to three glowing doorways. The way lights up, the doors open one by one, then one is chosen (`pick:0`, `1` or `2`; default 2) and the camera goes to it | 3 | 3: one over each door |
+| `clock` | A great ring standing in the sea. Its rim lights clockwise a third at a time while the hand sweeps; at twelve the ring flares | 3 | 3: at four, eight and twelve o'clock |
+| `rocket` | A rocket on a pad on a rock: floodlights and steam, lift-off, then the climb on a column of fire | 3 | 2: the pad, then one that follows the rocket |
+| `pyramid` | A stepped pyramid built one tier per beat, blocks dropping in from above, finished with a glowing capstone | 4 | 4: one beside each tier, bottom to top |
 
-Layout notes: most worlds put the subject right of centre and expect text in `tl` and `bl`. `monoliths`, `blocks`, `ribbons` and `pier` fill the width, so keep text to the top-left. `city`, `gyro` and several others already set a scrim.
+Layout notes: most worlds put the subject right of centre and expect text in `tl` and `bl`. `monoliths`, `blocks`, `ribbons` and `pier` fill the width, so keep text to the top-left. `city`, `gyro` and several others already set a scrim. `gates` is centred (no `shift`), so keep its text to the top-left. The twelve worlds in `worlds2.js` share small helpers under `W2` (a rock plinth, far islands, a segment placer); copy the ones you need along with a world.
 
 ## Changing a world
 
-Options change labels and framing. To change what a world is made of (five monoliths instead of six, different step counts, other colours), copy its function from `assets/library/worlds.js` into your scene file under a new name and edit it there. Each one is self-contained and between ten and thirty lines. Do not edit the library in place: other talks build from it.
+Options change labels and framing. To change what a world is made of (five monoliths instead of six, different step counts, other colours), copy its function from `assets/library/worlds.js` or `worlds2.js` into your scene file under a new name and edit it there. Each one is self-contained and between ten and thirty lines. Do not edit the library in place: other talks build from it.
 
 `assets/examples/starter-any-topic.js` shows the next step up: a towers world whose heights and labels are driven by a `DATA` array.
 

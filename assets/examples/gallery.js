@@ -21,4 +21,16 @@ show('scaleTower','A scale with no top',3,{labels:['Small','Medium','Large','Lar
 show('ribbons','Three possible curves',3,{labels:['Steady','Faster','Runaway']});
 show('pier','A long time, compressed',3,{labels:['First','Second','Third','Fourth','Fifth','Sixth','Seventh','Eighth','start','end']});
 show('hangingSun','Something hanging by a thread',4);
+show('bridge','Getting from here to there',3);
+show('tree','One idea that branches',3);
+show('orbit','Things that revolve around one centre',4);
+show('network','Points that connect',3);
+show('balance','A trade-off',3);
+show('mountain','A climb',3);
+show('lanterns','Many small lights',3);
+show('dominoes','A chain reaction',3);
+show('gates','A choice of three',3);
+show('clock','Time running',3);
+show('rocket','A launch',3);
+show('pyramid','Built in layers',4);
 show('sea','A place to close',2,{sunrise:true},{id:'sunrise'});
