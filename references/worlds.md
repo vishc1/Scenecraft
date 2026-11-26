@@ -1,6 +1,6 @@
 # The world library
 
-`assets/library/worlds.js` is included in every build. It holds fourteen ready-made worlds, and `assets/library/worlds2.js` (also included in every build) holds twelve more: twenty-six in all. A world is the 3D half of a scene: camera poses, the `build` function, labels pinned to 3D points, and framing. You supply the other half: id, title, beats, text.
+`assets/library/worlds.js` is included in every build. It holds fourteen ready-made worlds, and `assets/library/worlds2.js` (also included in every build) and `worlds3.js` hold twelve more each: thirty-eight in all. A world is the 3D half of a scene: camera poses, the `build` function, labels pinned to 3D points, and framing. You supply the other half: id, title, beats, text.
 
 See them all: `scripts/build.sh out/gallery.html "World gallery" assets/examples/gallery.js`, then open `out/gallery.local.html`. `assets/examples/gallery.js` is also the shortest example of using each one.
 
@@ -55,12 +55,24 @@ Give the scene as many beats as the world animates (the "beats" column). Fewer i
 | `clock` | A great ring standing in the sea. Its rim lights clockwise a third at a time while the hand sweeps; at twelve the ring flares | 3 | 3: at four, eight and twelve o'clock |
 | `rocket` | A rocket on a pad on a rock: floodlights and steam, lift-off, then the climb on a column of fire | 3 | 2: the pad, then one that follows the rocket |
 | `pyramid` | A stepped pyramid built one tier per beat, blocks dropping in from above, finished with a glowing capstone | 4 | 4: one beside each tier, bottom to top |
+| `windfarm` | Wind turbines in a bright sea: one, then seven, then a field of twenty-five, turning faster each time | 3 | 3: one caption per beat |
+| `balloons` | Hot-air balloons lifting off at golden hour: one, six, then a sky full | 3 | 3: one caption per beat |
+| `maze` | A walled maze seen from above. A glowing trail finds the way through, a stretch per beat, and the exit lights. Option `seed` makes a different maze | 3 | 3: start, halfway, way out |
+| `northern` | Icebergs on a still polar sea under an aurora that strengthens every beat, with one small lit tent for scale. Environment-led | 3 | none |
+| `tempest` | A small sailing boat in a storm with rain and slow lightning. Beat 1 the sea worsens; beat 2 the storm breaks and the light turns gold | 3 | 2: in the storm, through it (both follow the boat) |
+| `crystals` | A crystal cluster growing from a rock under a green sky: a few shards, a cluster, then it glows from inside | 3 | 3 |
+| `podium` | Three plinths rising from a pink sea: third place, then second, then the winner under falling sparks | 3 | 3: third, second, first |
+| `funnel` | A swarm of lights falls through five narrowing rings; fewer pass each one until a single stream reaches the bottom | 3 | 3: everything, filtered, what matters |
+| `voyage` | Five small islands with beacons and a boat sailing a dotted route between them | 3 | 5: one per island, in order |
+| `galaxy` | Starts inside a field of stars and pulls back until the whole spiral is in view. Space scene, no ocean | 3 | 3: one caption per beat |
+| `hourglass` | A tall hourglass on a rock; a third of the sand falls per beat | 3 | 3: top, waist, bottom |
+| `chain` | A chain slung between two pillars. A load is hung from it, one link glows red, then it gives and both halves swing down | 3 | 2: the load, the weakest link |
 
-Layout notes: most worlds put the subject right of centre and expect text in `tl` and `bl`. `monoliths`, `blocks`, `ribbons` and `pier` fill the width, so keep text to the top-left. `city`, `gyro` and several others already set a scrim. `gates` is centred (no `shift`), so keep its text to the top-left. The twelve worlds in `worlds2.js` share small helpers under `W2` (a rock plinth, far islands, a segment placer); copy the ones you need along with a world.
+Layout notes: most worlds put the subject right of centre and expect text in `tl` and `bl`. `monoliths`, `blocks`, `ribbons` and `pier` fill the width, so keep text to the top-left. `city`, `gyro` and several others already set a scrim. `gates` is centred (no `shift`), so keep its text to the top-left. The worlds in `worlds2.js` and `worlds3.js` share small helpers under `W2` (a rock plinth, far islands, a segment placer); copy the ones you need along with a world.
 
 ## Changing a world
 
-Options change labels and framing. To change what a world is made of (five monoliths instead of six, different step counts, other colours), copy its function from `assets/library/worlds.js` or `worlds2.js` into your scene file under a new name and edit it there. Each one is self-contained and between ten and thirty lines. Do not edit the library in place: other talks build from it.
+Options change labels and framing. To change what a world is made of (five monoliths instead of six, different step counts, other colours), copy its function from `assets/library/worlds.js`, `worlds2.js` or `worlds3.js` into your scene file under a new name and edit it there. Each one is self-contained and between ten and thirty lines. Do not edit the library in place: other talks build from it.
 
 `assets/examples/starter-any-topic.js` shows the next step up: a towers world whose heights and labels are driven by a `DATA` array.
 

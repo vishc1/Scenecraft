@@ -6,7 +6,7 @@ Turns any topic into a cinematic 3D talk: every slide is a live world with a fly
 
 **[See a live talk built with it: The Intelligence Explosion](https://claude.ai/artifact/J4SyaHXBnjDKvprNXqGWYJ)** (14 scenes; right arrow or click to advance, `N` for speaker notes).
 
-Scenecraft is a skill for [Claude Code](https://claude.com/claude-code). It gives Claude a tested 3D engine, an environment kit and a library of twenty-six ready-made worlds, so its effort goes into your story instead of the plumbing. You can also use it by hand.
+Scenecraft is a skill for [Claude Code](https://claude.com/claude-code). It gives Claude a tested 3D engine, an environment kit and a library of thirty-eight ready-made worlds, so its effort goes into your story instead of the plumbing. You can also use it by hand.
 
 ## What it can do
 
@@ -19,7 +19,7 @@ Scenecraft is a skill for [Claude Code](https://claude.com/claude-code). It give
 
 ![The sun rises over the bay](docs/sunrise.gif)
 
-**A sky that changes.** Six skies (eclipse, night, pre-dawn, blue hour, dusk, dawn) and blending between them, so a talk can open at night and close at sunrise.
+**A sky that changes.** Fifteen skies (eclipse, night, pre-dawn, blue hour, dusk, dawn, noon, golden hour, rose, storm, moonlit, lagoon, emerald, rust and an aurora) and blending between them, so a talk can open at night and close at sunrise, or a storm can break into gold.
 
 Built in:
 
@@ -30,7 +30,7 @@ Built in:
 - Speaker notes, an overview, full screen, keyboard and swipe controls
 - Phone layout, reduced-motion support, and automatic resolution scaling on slow GPUs
 
-## Twenty-six ready-made worlds
+## Thirty-eight ready-made worlds
 
 ![Twelve of the library worlds](docs/gallery.jpg)
 
@@ -39,6 +39,10 @@ Built in:
 ![Twelve more worlds: bridge, tree, orbit, network, balance, mountain, lanterns, dominoes, gates, clock, rocket, pyramid](docs/gallery2.jpg)
 
 `bridge` · `tree` · `orbit` · `network` · `balance` · `mountain` · `lanterns` · `dominoes` · `gates` · `clock` · `rocket` · `pyramid`
+
+![Twelve more: windfarm, balloons, maze, northern, tempest, crystals, podium, funnel, voyage, galaxy, hourglass, chain](docs/gallery3.jpg)
+
+`windfarm` · `balloons` · `maze` · `northern` · `tempest` · `crystals` · `podium` · `funnel` · `voyage` · `galaxy` · `hourglass` · `chain`
 
 Each is one line to use, and you can add your own. See [references/worlds.md](references/worlds.md).
 
@@ -117,7 +121,7 @@ On every frame the engine eases the camera toward the current beat's position, r
 There are three levels, and a talk usually mixes them:
 
 1. **Use a library world** and pass your own labels, as above.
-2. **Adapt one:** copy its function out of `assets/library/worlds.js` or `worlds2.js` into your scene file and change the geometry. Each is ten to thirty lines.
+2. **Adapt one:** copy its function out of `assets/library/worlds.js`, `worlds2.js` or `worlds3.js` into your scene file and change the geometry. Each is ten to thirty lines.
 3. **Build a new world:** write `cams` and `build` yourself with the helpers in [references/scene-api.md](references/scene-api.md) (instancing, glow, sky, ocean, islands). `assets/examples/starter-any-topic.js` is a working four-scene talk to start from.
 
 To share a world you built, give it the library shape (`WORLDS.name = (options) => ...`) as described in [references/worlds.md](references/worlds.md), and send a pull request.
@@ -128,7 +132,7 @@ To share a world you built, give it the library shape (`WORLDS.name = (options) 
 |---|---|
 | `SKILL.md` | The instructions Claude follows: story first, one visual idea per scene, build, look at every scene, publish |
 | `assets/engine/` | The engine and the environment kit (ocean, skies, islands, birds) |
-| `assets/library/worlds.js`, `worlds2.js` | The twenty-six ready-made worlds |
+| `assets/library/worlds.js`, `worlds2.js`, `worlds3.js` | The thirty-eight ready-made worlds |
 | `assets/examples/` | `starter-any-topic.js` (a blank four-scene talk), `gallery.js` (every world), `example-scenes.js` (three finished scenes) |
 | `scripts/build.sh` | Assembles one HTML file from the engine and your scene files |
 | `scripts/slides_in.py` | Reads an existing slideshow and writes an outline and a first-draft scene file |

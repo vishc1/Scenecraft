@@ -18,8 +18,19 @@ build({scene}){ const env=K.env(scene,'dusk',{amp:.7}); /* ... */ return {env, u
 | `blue` | blue hour, purple horizon | calm data scenes, glowing things reflect well |
 | `dusk` | orange horizon, low sun, glitter path | warm drama, silhouettes |
 | `dawn` | bright warm morning | endings, optimism. Text needs a scrim |
+| `noon` | bright blue day, white clouds | plain daylight, real-world subjects. Hazy at distance; lower `bloom` to about .7 |
+| `golden` | golden hour, low warm sun | optimism, lift-off, arrivals |
+| `rose` | pink sunset over violet water | celebration, a softer close. Keep the sun off to one side or it washes out |
+| `storm` | dark grey, full cloud, pale disc | trouble, risk, tension. Blends well into `golden` when it breaks |
+| `moonlit` | night with a moon and a glitter path | quiet scenes where objects need to be seen, not only their lights |
+| `lagoon` | teal twilight | calm, technical, a change of palette |
+| `emerald` | green twilight with stars | strangeness, growth, another planet |
+| `rust` | dusty red-orange day | heat, urgency, deserts, deadlines |
+| `aurora` | polar night with moving curtains of light | wonder. `aur` sets the strength (0 to about 2), `aurC` the colour |
 
 Vary presets across the talk so it has a time-of-day arc.
+
+The aurora works on any preset: pass `{aur:.8}` in the options, or animate it with `env.U.uAur.value.w = k` in `update`. It reflects in the water.
 
 ## Options
 
