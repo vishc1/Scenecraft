@@ -76,6 +76,9 @@ Built in:
 | ![Walking through red shrine gates](docs/torii.gif) | ![Neon signs come on in the rain](docs/tokyo.gif) |
 | ![A backyard goes from afternoon to a lantern-lit night](docs/backyard.gif) | ![A snowy cabin as night falls and the northern lights appear](docs/cabin.gif) |
 | ![A constellation draws itself under the Milky Way](docs/nightsky.gif) | ![A Ferris wheel lights up](docs/carnival.gif) |
+| ![A volcano erupts and its lava reaches the sea](docs/volcano.gif) | ![A pagoda lights up floor by floor, then lanterns float past](docs/pagoda.gif) |
+| ![Books slide off the shelves and fly through a library](docs/library.gif) | ![A city lights up and fireworks start](docs/skyline.gif) |
+| ![A family of elephants walks past at sunset](docs/savanna.gif) | ![A concert stage lights up](docs/stage.gif) |
 
 ![Thirty places: Japan, home, nature, landmarks, space](docs/gallery4.jpg)
 
