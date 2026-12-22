@@ -3,6 +3,7 @@
    It shows the newer parts of the kit: its own typefaces, the depth meter, 3D lettering, K.under, the dive transition,
    and library worlds mixed with four worlds designed only for this subject. Sources are in the speaker notes. */
 Object.assign(THEME,{ink:0x04121c,paper:0xf3f8f7,accent:0xffb52e,accent2:0x5fe0e6,soft:0xe3eef0,display:'Barlow Condensed',weight:600,body:'Barlow',mono:'Barlow Semi Condensed'});
+MUSIC.theme='ocean'; MUSIC.ambient='deep'; MUSIC.volume=.4;
 Object.assign(METER,{max:10935,unit:'m',label:'Depth'});
 
 /* ---------- models used only here ---------- */
@@ -17,7 +18,7 @@ const DN={
 };
 
 /* ---------- 1: the word goes under ---------- */
-SC.push({id:'surface',foot:true,title:'Down',kind:0,shift:0,drift:.25,far:6000,bloom:.75,rays:.7,meter:[0,0,0],
+SC.push({id:'surface',ambient:'waves',foot:true,title:'Down',kind:0,shift:0,drift:.25,far:6000,bloom:.75,rays:.7,meter:[0,0,0],
  cams:[{p:[-9,3.2,46],l:[1,5.6,0],f:42},{p:[-3,4.6,40],l:[1.5,5.2,0],f:42},{p:[-6,2.3,30],l:[2,1.8,0],f:44}],
  beats:[{dur:3,note:'Let the picture sit. We are going to the deepest place on Earth, and we will stop on the way.'},{dur:4,note:'The word goes under, and so do we. Watch the number on the right: it is our depth, all the way down.'}],
  layers:[{b:[0,0],z:'bl',h:'<p class="lede">A trip to the deepest place on Earth</p>'},{b:[1,1],z:'bl',h:'<p class="lede" style="width:780px">Eleven kilometres of water. We will stop on the way.</p>'}],
@@ -39,7 +40,7 @@ SC.push({...WORLDS.whale({labels:[null,'Sperm whale, hunting']}),id:'twilight',f
  layers:[{b:[0,2],z:'tl',h:'<h2>The twilight zone</h2>'},{b:[0,0],z:'bl',h:'<p class="fig">332 m</p><p class="lede" style="width:620px">The deepest scuba dive. 12 minutes down, about 14 hours back up.</p>'},{b:[2,2],z:'bl',h:'<p class="fig">1,000 m</p><p class="lede" style="width:620px">The last of the sunlight ends here.</p>'}]});
 
 /* ---------- 4: midnight zone ---------- */
-SC.push({...WORLDS.glow({labels:['Anglerfish']}),id:'midnight',foot:true,scrimS:false,title:'The midnight zone',kind:5,meter:[1150,1500,2000,2992],
+SC.push({...WORLDS.glow({labels:['Anglerfish']}),id:'midnight',music:'space',foot:true,scrimS:false,title:'The midnight zone',kind:5,meter:[1150,1500,2000,2992],
  beats:[{dur:3,note:'No sunlight ever reaches this water. If you see a light, something alive is making it.'},{dur:3.2,note:'The anglerfish carries its own lamp. Small animals come to look. Pause here.'},{dur:4,note:'2,992 metres: the deepest dive recorded for any mammal, a Cuvier’s beaked whale off southern California in 2013 (Guinness World Records). It did this on one breath.'}],
  layers:[{b:[0,2],z:'tl',h:'<h2>The midnight zone</h2>'},{b:[0,0],z:'bl',h:'<p class="lede" style="width:620px">Every light down here is alive.</p>'},{b:[1,1],z:'bl',h:'<p class="lede" style="width:560px">This one is bait.</p>'},{b:[2,2],z:'bl',h:'<p class="fig">2,992 m</p><p class="lede" style="width:640px">The deepest dive by any mammal. A beaked whale, on one breath.</p>'}]});
 
@@ -49,7 +50,7 @@ SC.push({...WORLDS.vents({labels:[null,'Giant tube worms']}),id:'vents',foot:tru
  layers:[{b:[0,2],z:'tl',h:'<h2>Life without the sun</h2>'},{b:[0,0],z:'bl',h:'<p class="fig">339 °C</p><p class="lede" style="width:560px">Measured in one of these chimneys. The sea around it is 2 °C.</p>'},{b:[1,1],z:'bl',h:'<p class="lede" style="width:560px">Until 1977, nobody knew anything could live like this.</p>'},{b:[2,2],z:'bl',h:'<p class="lede" style="width:620px">They feed on chemicals from inside the Earth.</p>'}]});
 
 /* ---------- 6: the ship ---------- */
-SC.push({...WORLDS.wreck({labels:[null]}),id:'wreck',foot:true,scrimS:false,title:'Titanic',kind:5,meter:[3600,3780,3800,3800],
+SC.push({...WORLDS.wreck({labels:[null]}),id:'wreck',music:'night',foot:true,scrimS:false,title:'Titanic',kind:5,meter:[3600,3780,3800,3800],
  beats:[{dur:3,note:'Different ocean, same depth. Something is standing on the sea floor.'},{dur:4,note:'The bow of the Titanic, about 3,800 metres down in the North Atlantic. This model is an impression of the wreck, not a scan of it. More than 1,500 people died; keep the tone quiet.'},{dur:3.6,note:'It lay unseen for 73 years, from 1912 to 1985. And 3,800 metres is close to the average depth of the ocean: 3,682 metres (NOAA). This is what normal looks like.'}],
  layers:[{b:[1,2],z:'tl',h:'<h2>Titanic</h2>'},{b:[1,1],z:'bl',h:'<p class="fig">3,800 m</p><p class="lede" style="width:560px">It lay here unseen for 73 years.</p>'},{b:[2,2],z:'bl',h:'<p class="lede" style="width:640px">This is not even deep. The average ocean is 3,682 m.</p>'}]});
 
@@ -92,12 +93,12 @@ SC.push({id:'bottom',foot:true,title:'The bottom',kind:5,shift:.12,drift:.25,far
     CP.forEach((q,i)=>{ const x=q[0]+t*.012*Math.cos(q[2]), z=q[1]-t*.012*Math.sin(q[2]); setI(cu,i,x,h(x,z)+.13*q[3],z,q[3]*(1+.05*Math.sin(t*1.2+i)),q[3],q[3],0,q[2],0); }); cu.instanceMatrix.needsUpdate=true; AP.forEach((q,i)=>{ const an=q[0]+t*q[3]*.3, x=5+Math.cos(an)*q[1], z=1+Math.sin(an)*q[1]*.7; setI(am,i,x,h(x,z)+.4+q[2]*(.6+.4*Math.sin(t*.6+i)),z,q[4],q[4],q[4],0,-an-Math.PI/2,0); }); am.instanceMatrix.needsUpdate=true; }}; }});
 
 /* ---------- 9: what we know ---------- */
-SC.push({...WORLDS.survey({mapped:.287,labels:[null,null,null]}),id:'known',foot:true,scrimS:false,title:'What we have seen',kind:2,
+SC.push({...WORLDS.survey({mapped:.287,labels:[null,null,null]}),id:'known',music:'space',ambient:null,foot:true,scrimS:false,title:'What we have seen',kind:2,
  beats:[{dur:3,note:'This is a sea floor made of exactly 100,000 points. The shape is invented; the counts are not.'},{dur:3.6,note:'28.7 percent of the world’s sea floor has been mapped with modern sonar (Seabed 2030, April 2026). On this picture that is 28,700 points.'},{dur:4,note:'Mapped is not the same as seen. A 2025 study in Science Advances (Bell and colleagues) estimated that people have looked at less than 0.001 percent of the deep sea floor. Out of 100,000 points, that is less than one. The study covers the deep sea floor only, so the two percentages have slightly different bases.'}],
  layers:[{b:[0,0],z:'tl',h:'<h2>The sea floor, in 100,000 points</h2>'},{b:[1,1],z:'tl',h:'<h2>How much is mapped?</h2>'},{b:[2,2],z:'tl',h:'<h2>How much has anyone seen?</h2>'},{b:[1,1],z:'bl',h:'<p class="num" style="font-size:190px">28.7%</p>'},{b:[2,2],z:'bl',h:'<p class="num" style="font-size:190px">One point</p><p class="lede" style="width:760px">Less than 0.001% of the deep sea floor. Even this one dot is too many.</p>'},{b:[1,2],z:'bc',h:'<p class="lab">Seabed 2030, April 2026 · Bell et al., Science Advances, 2025</p>'}]});
 
 /* ---------- 10: back up ---------- */
-SC.push({id:'up',title:'Come back up',kind:1,shift:.14,drift:.25,far:6000,bloom:.8,rays:.8,scrimS:true,meter:[200,0,0],
+SC.push({id:'up',ambient:'waves',title:'Come back up',kind:1,shift:.14,drift:.25,far:6000,bloom:.8,rays:.8,scrimS:true,meter:[200,0,0],
  cams:[{p:[-7,2.2,34],l:[2,4.4,0],f:42},{p:[-4,2.8,30],l:[2.5,4.6,0],f:42},{p:[3,6.5,44],l:[2,5.6,-6],f:44}],
  beats:[{dur:4,note:'Back at the surface, at sunrise. Let the submarine come up and the light arrive.'},{dur:4,note:'The biggest part of our own planet is still down there, and almost nobody has looked. Leave this up for questions.'}],
  layers:[{b:[0,1],z:'ml',h:'<h1 style="font-size:150px;max-width:900px">Most of Earth is still down&nbsp;there.</h1>'},{b:[1,1],z:'bl',h:'<p class="lede">Go and look.</p>'}],

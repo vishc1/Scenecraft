@@ -15,6 +15,19 @@ const SKYS={
  lagoon:{birds:1,sun:[-.3,.12,-.95],zen:0x06202e,hor:0x2f8f86,sunC:0xffe2b0,cloudC:0x3a6a70,stars:.15,clouds:.7,ecl:0,sunI:.9,sunR:.032,deep:0x021a22,shal:0x16656a,amb:.8},
  emerald:{sun:[.3,.1,-.95],zen:0x021410,hor:0x1f7a4a,sunC:0xc8ffb0,cloudC:0x1c4a3a,stars:.6,clouds:.6,ecl:0,sunI:.7,sunR:.03,deep:0x01100c,shal:0x0c4a34,amb:.55},
  rust:{sun:[-.2,.2,-.96],zen:0x4a2416,hor:0xd88a52,sunC:0xfff0d8,cloudC:0xa86a48,stars:0,clouds:.5,ecl:0,sunI:.9,sunR:.022,deep:0x1a0c08,shal:0x5a3020,amb:.9},
+ /* twelve for places on land and beyond */
+ bluebird:{birds:1,sun:[-.45,.62,.64],zen:0x2f7fd6,hor:0xbfe0f4,sunC:0xfff3dc,cloudC:0xffffff,stars:0,clouds:.72,ecl:0,sunI:1.15,sunR:.028,deep:0x0a3550,shal:0x2a8a96,amb:0.4},
+ sakura:{birds:1,sun:[-.5,.28,-.82],zen:0x7fa8dc,hor:0xf8d4dc,sunC:0xffe6d8,cloudC:0xffeef2,stars:0,clouds:.6,ecl:0,sunI:1,sunR:.03,deep:0x1a3a4c,shal:0x4a8a92,amb:0.36},
+ overcast:{sun:[.3,.6,.4],zen:0x8b98a6,hor:0xc3ccd2,sunC:0xf2f4f6,cloudC:0x9aa4ae,stars:0,clouds:1,ecl:0,sunI:.35,sunR:.02,deep:0x17262e,shal:0x4a6a70,amb:0.55},
+ neon:{sun:[.4,.35,-.85],zen:0x0a0618,hor:0x3a1848,sunC:0xff7ac8,cloudC:0x2a1638,stars:.15,clouds:.8,ecl:0,sunI:.12,sunR:.01,deep:0x060509,shal:0x0c0a14,amb:.45},
+ snowday:{sun:[-.5,.4,.6],zen:0x8fb2d4,hor:0xe6eef4,sunC:0xfff4e6,cloudC:0xf4f7fa,stars:0,clouds:.8,ecl:0,sunI:.8,sunR:.024,deep:0x1c3a4c,shal:0x6aa0ac,amb:0.3},
+ dune:{sun:[-.62,.2,-.76],zen:0x3f7ab8,hor:0xf4cf96,sunC:0xffdca0,cloudC:0xf0d8b8,stars:0,clouds:.25,ecl:0,sunI:1.25,sunR:.032,deep:0x1c3a4a,shal:0x3a8a8a,amb:0.4},
+ harvest:{birds:1,sun:[.6,.2,-.77],zen:0x4a78b4,hor:0xf6c98a,sunC:0xffc27a,cloudC:0xf2c8a4,stars:0,clouds:.68,ecl:0,sunI:1.15,sunR:.032,deep:0x152c38,shal:0x4a7a74,amb:0.42},
+ tropic:{birds:1,sun:[.35,.5,-.79],zen:0x1470c8,hor:0xa8e4f0,sunC:0xfff2d8,cloudC:0xffffff,stars:0,clouds:.62,ecl:0,sunI:1.05,sunR:.028,deep:0x04506e,shal:0x2ad0c4,amb:0.45},
+ embers:{sun:[.3,.05,-.95],zen:0x120608,hor:0x8a2410,sunC:0xff6a2a,cloudC:0x3a1a18,stars:.1,clouds:1,ecl:0,sunI:.5,sunR:.03,deep:0x0a0406,shal:0x3a1410,amb:.5},
+ mars:{sun:[-.4,.22,-.89],zen:0x8a5a3e,hor:0xe0a67a,sunC:0xdfe9ff,cloudC:0xd09a70,stars:0,clouds:.2,ecl:0,sunI:.9,sunR:.018,deep:0x2a140c,shal:0x6a3a24,amb:0.45},
+ candy:{birds:1,sun:[.4,.24,-.88],zen:0x7a6cf0,hor:0xffc4e4,sunC:0xfff0c8,cloudC:0xffd6f0,stars:.2,clouds:.85,ecl:0,sunI:1,sunR:.04,deep:0x3a2a7a,shal:0x8ad8e8,amb:0.42},
+ lunar:{sun:[-.7,.3,.64],zen:0x000001,hor:0x010102,sunC:0xffffff,cloudC:0x000000,stars:1.3,clouds:0,ecl:0,sunI:1.15,sunR:.014,deep:0x000000,shal:0x000000,amb:.12},
  aurora:{sun:[.5,.4,-.77],zen:0x01030c,hor:0x0a1a2c,sunC:0xbfd0ff,cloudC:0x0e1626,stars:1,clouds:.2,ecl:0,sunI:0,sunR:.03,deep:0x01060c,shal:0x06262a,amb:.3,aur:1,aurC:0x40ff9a}
 };
 const SKY_GL=NZ+`uniform vec3 uSun,uZen,uHor,uSunC,uCloudC; uniform vec4 uSkyP; uniform vec4 uAur; uniform float uSunR,uT;
@@ -95,10 +108,13 @@ K.env=(scene,name,o)=>{ o=o||{}; const P=Object.assign({},SKYS[name],o), sun=V3(
   env.tick=t=>{ U.uT.value=t; if(birds){ for(let i=0;i<46;i++){ const b=bd[i], a=b[1]+t*.09*b[3], c=b[5]; const fl=.35+.65*Math.abs(Math.sin(t*5.5*b[3]+b[4]));
       setI(birds,i,c[0]+Math.cos(a)*b[0],env.level+b[2]+Math.sin(t*.4+b[4])*3,c[2]+Math.sin(a)*b[0]*.6,1.5*fl,1,1.5,0,-a,Math.sin(t*5.5*b[3]+b[4])*.3); } birds.instanceMatrix.needsUpdate=true; } };
   /* blend the sky toward another preset (used for the sunrise) */
+  const sun0=sun.clone(), amb0=P.amb; env.iblK=1;
+  /* run through several skies in order: k goes 0 .. names.length-1 */
+  env.seq=(names,k)=>{ const i=Math.min(names.length-2,Math.max(0,Math.floor(k))), A=SKYS[names[i]]; if(env._sq!==i){ env._sq=i; Object.assign(P,{aur:0},A); sun0.copy(V3(...A.sun)).normalize(); } env.blend(names[i+1],clamp01(k-i),SKYS[names[i+1]].sun); };
   env.blend=(to,k,sunTo)=>{ const B=SKYS[to]; U.uZen.value.copy(L(P.zen)).lerp(L(B.zen),k); U.uHor.value.copy(L(P.hor)).lerp(L(B.hor),k); U.uSunC.value.copy(L(P.sunC)).lerp(L(B.sunC),k); U.uCloudC.value.copy(L(P.cloudC)).lerp(L(B.cloudC),k);
-    U.uSkyP.value.set(lerp(P.stars,B.stars,k),lerp(P.clouds,B.clouds,k),P.ecl,lerp(P.sunI,B.sunI,k)); U.uAur.value.w=lerp(P.aur||0,B.aur||0,k); if(sunTo) U.uSun.value.copy(sun).lerp(V3(...sunTo),k).normalize();
+    U.uSkyP.value.set(lerp(P.stars,B.stars,k),lerp(P.clouds,B.clouds,k),P.ecl,lerp(P.sunI,B.sunI,k)); U.uAur.value.w=lerp(P.aur||0,B.aur||0,k); if(sunTo) U.uSun.value.copy(sun0).lerp(V3(...sunTo),k).normalize();
     if(env.OU){ env.OU.uDeep.value.copy(L(P.deep)).lerp(L(B.deep),k); env.OU.uShal.value.copy(L(P.shal)).lerp(L(B.shal),k); }
-    scene.fog.color.copy(U.uHor.value).multiplyScalar(.8); dl.color.copy(U.uSunC.value); dl.intensity=lerp(P.ecl?.5:P.sunI*1.6,B.sunI*1.6,k); dl.position.copy(U.uSun.value).multiplyScalar(300); hemi.intensity=lerp(P.amb,B.amb,k); };
+    scene.fog.color.copy(U.uHor.value).multiplyScalar(.8); dl.color.copy(U.uSunC.value); dl.intensity=lerp(P.ecl?.5:P.sunI*1.6,B.sunI*1.6,k); dl.position.copy(U.uSun.value).multiplyScalar(300); hemi.intensity=lerp(P.amb,B.amb,k); hemi.color.copy(U.uZen.value).lerp(U.uHor.value,.5).multiplyScalar(3); env.iblK=Math.max(.05,hemi.intensity/Math.max(.05,amb0)); };
   return env; };
 
 /* ---------- underwater kit: K.under(scene, preset, opts) gives a scene water instead of sky and sea ----------

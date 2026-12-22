@@ -58,13 +58,17 @@ const secs=SC.map(sc=>{ const el=document.createElement('section'); el.className
 
 /* ---------- dressing: after a scene is built, light it from its own sky, give it shadows, and add swim, detail and water to its materials ---------- */
 const TSW={value:0};
-function patch(m,env){ const sw=m.userData.swim, dt=m.userData.detail, wa=env&&env.water&&m.isMeshStandardMaterial; if(!sw&&!dt&&!wa) return; if(m.userData.patched) return; m.userData.patched=true;
-  const key=(sw?'s'+sw.axis:'')+(dt?'d':'')+(wa?'w':''); m.customProgramCacheKey=()=>key; m.onBeforeCompile=s=>{ s.uniforms.uTsw=TSW; if(sw){ s.uniforms.uSw={value:new THREE.Vector4(sw.amp,sw.wave,sw.speed,sw.len)}; } if(dt) s.uniforms.uDt={value:new THREE.Vector2(dt[0],dt[1])}; if(wa) Object.assign(s.uniforms,env.W);
+function patch(m,env){ const sw=m.userData.swim, wi=m.userData.wind, dt=m.userData.detail, wa=env&&env.water&&m.isMeshStandardMaterial; if(!sw&&!dt&&!wa&&!wi) return; if(m.userData.patched) return; m.userData.patched=true;
+  const key=(wi?'g'+wi:'')+(sw?'s'+sw.axis:'')+(dt?'d':'')+(wa?'w':''); m.customProgramCacheKey=()=>key; m.onBeforeCompile=s=>{ s.uniforms.uTsw=TSW; if(sw){ s.uniforms.uSw={value:new THREE.Vector4(sw.amp,sw.wave,sw.speed,sw.len)}; } if(dt) s.uniforms.uDt={value:new THREE.Vector2(dt[0],dt[1])}; if(wa) Object.assign(s.uniforms,env.W);
    s.vertexShader='varying vec3 vCW; uniform float uTsw;'+(sw?'uniform vec4 uSw;':'')+'\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n'+(sw?`{ float ph=0.; 
 #ifdef USE_INSTANCING
  ph=instanceMatrix[3].x*1.7+instanceMatrix[3].z*2.3;
 #endif
- float sk=clamp((uSw.w*.32-transformed.x)/uSw.w,0.,1.); sk=.06+sk*sk; transformed.${sw.axis}+=sin(transformed.x*uSw.y+uTsw*uSw.z+ph)*uSw.x*sk; }`:'')).replace('#include <project_vertex>',`#include <project_vertex>
+ float sk=clamp((uSw.w*.32-transformed.x)/uSw.w,0.,1.); sk=.06+sk*sk; transformed.${sw.axis}+=sin(transformed.x*uSw.y+uTsw*uSw.z+ph)*uSw.x*sk; }`:'')+(wi?`{ vec3 wp=(modelMatrix*vec4(transformed,1.)).xyz;
+#ifdef USE_INSTANCING
+ wp=(modelMatrix*instanceMatrix*vec4(transformed,1.)).xyz;
+#endif
+ float wh=max(transformed.y,0.); float wv=sin(uTsw*1.5+wp.x*.35+wp.z*.27)+.5*sin(uTsw*3.3+wp.x*1.1+wp.z*.9+wp.y); transformed.x+=wv*wh*${(+wi).toFixed(4)}; transformed.z+=wv*wh*${(wi*.6).toFixed(4)}; }`:'')).replace('#include <project_vertex>',`#include <project_vertex>
  { vec4 wq=vec4(transformed,1.);
 #ifdef USE_INSTANCING
  wq=instanceMatrix*wq;
@@ -77,7 +81,7 @@ function patch(m,env){ const sw=m.userData.swim, dt=m.userData.detail, wa=env&&e
    s.fragmentShader=f; }; m.needsUpdate=true; }
 function dress(sc,scene,env){ if(!R) return; const mats=new Set(); scene.traverse(o=>{ if(!o.isMesh) return; const ms=Array.isArray(o.material)?o.material:[o.material]; ms.forEach(m=>{ mats.add(m); if(m.isMeshStandardMaterial&&!m.transparent&&!o.userData.far&&sc.shadows!==false){ o.castShadow=o.userData.cast!==false; o.receiveShadow=true; } }); });
   if(env&&env.ibl&&pmrem&&sc.ibl!==0){ try{ const s=new THREE.Scene(), d=new THREE.Mesh(new THREE.SphereGeometry(1,32,16),env.ibl()); d.frustumCulled=false; s.add(d); scene.environment=pmrem.fromScene(s,0,.1,10).texture; }catch(e){ fail('sky light: '+e.message); } }
-  mats.forEach(m=>{ if(m.isMeshStandardMaterial&&m.envMapIntensity===1) m.envMapIntensity=sc.ibl===undefined?(env&&env.water?.6:Math.max(.6,1.9-1.2*((env&&env.P&&env.P.amb)||0))):sc.ibl; patch(m,env); });
+  if(env) env.lit=[]; mats.forEach(m=>{ if(m.isMeshStandardMaterial&&m.envMapIntensity===1) m.envMapIntensity=sc.ibl===undefined?(env&&env.water?.6:Math.max(.6,1.9-1.2*((env&&env.P&&env.P.amb)||0))):sc.ibl; patch(m,env); if(env&&m.isMeshStandardMaterial) env.lit.push([m,m.envMapIntensity]); });
   if(env&&env.dl&&sc.shadows!==false){ const l=env.dl; l.castShadow=true; l.shadow.mapSize.set(2048,2048); l.shadow.bias=-.0004; l.shadow.radius=2.2; scene.add(l.target); } }
 function shadowFit(sc,env,cam,look){ const l=env.dl; if(!l||!l.castShadow) return; const d=cam.position.distanceTo(look), e=Math.max(14,Math.min(150,d*.95)), S=env.U.uSun.value; _v.set(S.x,Math.max(S.y,.1),S.z).normalize(); const c=l.shadow.camera; c.left=c.bottom=-e; c.right=c.top=e; c.near=.5; c.far=e*5; c.updateProjectionMatrix(); l.shadow.normalBias=e*.0022; l.target.position.copy(look); l.position.copy(look).addScaledVector(_v,e*2.5); l.target.updateMatrixWorld(); R.shadowMap.needsUpdate=true; }
 /* ---------- worlds ---------- */
@@ -112,7 +116,7 @@ function clear(i){ const sc=SC[i]; if(!sc) return; sc.zel.forEach(z=>[...z.child
 function go(i,back,instant){ if(i<0||i>=SC.length||i===cur) return; const old=cur, my=++token;
   if(R&&old>=0&&!instant){ const t=rtA; rtA=rtB; rtB=t; tr={k:0,dur:RM?.25:back?.7:1.7,kind:back?0:SC[i].kind}; } else tr=null;
   if(old>=0){ clear(old); setTimeout(()=>{ if(cur!==old) secs[old].hidden=true; },instant?0:650); }
-  cur=i; st=fresh(SC[i],back||instant===2); secs[i].hidden=false;
+  cur=i; st=fresh(SC[i],back||instant===2); secs[i].hidden=false; MUSIC.want(SC[i]);
   const wait=instant?0:back?250:RM?100:800; $('ttl').textContent=''; setTimeout(()=>{ if(my===token) apply(); },wait);
   if(R&&SC[i+1]&&!SHOT) setTimeout(()=>{ if(my===token) world(SC[i+1]); },2500);
   try{ history.replaceState(null,'','#s'+(i+1)); }catch(e){} }
@@ -128,7 +132,7 @@ function frame(now){ psx+=(ptx-psx)*.04; psy+=(pty-psy)*.04; const dt=Math.min(.
   TSW.value=st.T; meter(sc); if(auto&&!SHOT&&(auto-=dt)<=0){ if(cur===SC.length-1&&st.bi===sc.beats.length-1) setAuto(false); else { next(); setAuto(true); } }
   if(R){ const w=world(sc);
     if(w){ aim(sc,w,st); if(w.update) w.update(st,SHOT?.016:dt); positionTags(sc,w);
-      if(w.env){ const E=w.env, cam=w.camera; E.tick(st.T); shadowFit(sc,E,cam,_b); if(E.ocean){ const lv=E.level; rc.fov=cam.fov; rc.aspect=cam.aspect; rc.near=cam.near; rc.far=cam.far; rc.filmOffset=cam.filmOffset; rc.updateProjectionMatrix();
+      if(w.env){ const E=w.env, cam=w.camera; E.tick(st.T); if(E.iblK!==undefined&&E.iblK!==E.iblL&&E.lit){ E.iblL=E.iblK; E.lit.forEach(q=>q[0].envMapIntensity=q[1]*E.iblK); } shadowFit(sc,E,cam,_b); if(E.ocean){ const lv=E.level; rc.fov=cam.fov; rc.aspect=cam.aspect; rc.near=cam.near; rc.far=cam.far; rc.filmOffset=cam.filmOffset; rc.updateProjectionMatrix();
         rc.position.set(cam.position.x,2*lv-cam.position.y,cam.position.z); rc.up.set(-cam.up.x,cam.up.y,-cam.up.z); rc.lookAt(_b.x,2*lv-_b.y,_b.z); rc.updateMatrixWorld();
         E.ocean.visible=false; R.setRenderTarget(rtR); R.render(w.scene,rc); E.ocean.visible=true; E.OU.tRefl.value=rtR.texture; E.OU.uRes.value.set(W,H); } }
       R.setRenderTarget(rtS); R.render(w.scene,w.camera);
@@ -155,14 +159,15 @@ const panels={notes:$('notes'),over:$('over'),help:$('help')};
 const toggle=k=>{ for(const n in panels) panels[n].hidden=n===k?!panels[n].hidden:(n==='notes'?panels[n].hidden:true); };
 SC.forEach((sc,i)=>{ const b=document.createElement('button'); b.type='button'; b.innerHTML=String(i+1).padStart(2,'0')+'<b>'+sc.title+'</b>'; b.onclick=()=>{ panels.over.hidden=true; go(i); }; panels.over.appendChild(b); });
 const full=()=>{ try{ if(document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(()=>{}); }catch(e){} };
-$('bPrev').onclick=prev; $('bNext').onclick=next; $('bNotes').onclick=()=>toggle('notes'); $('bOver').onclick=()=>toggle('over'); $('bFull').onclick=full; $('bHelp').onclick=()=>toggle('help');
+$('bPrev').onclick=prev; $('bNext').onclick=next; $('bNotes').onclick=()=>toggle('notes'); $('bOver').onclick=()=>toggle('over'); $('bFull').onclick=full; $('bHelp').onclick=()=>toggle('help'); MUSIC.used=!!(MUSIC.theme||MUSIC.ambient||SC.some(s=>s.music||s.ambient)); $('bSnd').hidden=!MUSIC.used; $('bSnd').onclick=()=>MUSIC.toggle();
+if(MUSIC.used&&!SHOT){ const go1=e=>{ if(e.target&&e.target.id==='bSnd'||e.key==='m'||e.key==='M'||e.key==='Escape'||e.metaKey||e.ctrlKey||e.altKey) return; removeEventListener('keydown',go1); removeEventListener('pointerup',go1); MUSIC.start(); }; addEventListener('keydown',go1); addEventListener('pointerup',go1); }
 addEventListener('keydown',e=>{ if(e.metaKey||e.ctrlKey||e.altKey) return; const k=e.key;
   if(k==='Escape'){ panels.over.hidden=true; panels.help.hidden=true; return; }
   if(e.target&&e.target.tagName==='BUTTON'&&(k===' '||k==='Enter')) return;
   if(k==='ArrowRight'||k===' '||k==='PageDown'||k==='Enter'){ e.preventDefault(); setAuto(false); next(); }
   else if(k==='ArrowLeft'||k==='PageUp'||k==='Backspace'){ e.preventDefault(); prev(); }
   else if(k==='Home') go(0,false); else if(k==='End') go(SC.length-1,false);
-  else if(k==='a'||k==='A') setAuto(!auto); else if(k==='n'||k==='N') toggle('notes'); else if(k==='o'||k==='O') toggle('over'); else if(k==='f'||k==='F') full(); else if(k==='?'||k==='h') toggle('help'); });
+  else if(k==='m'||k==='M') MUSIC.toggle(); else if(k==='a'||k==='A') setAuto(!auto); else if(k==='n'||k==='N') toggle('notes'); else if(k==='o'||k==='O') toggle('over'); else if(k==='f'||k==='F') full(); else if(k==='?'||k==='h') toggle('help'); });
 let down=null;
 cv.addEventListener('pointerdown',e=>{ down=[e.clientX,e.clientY]; });
 cv.addEventListener('pointerup',e=>{ if(!down) return; const dx=e.clientX-down[0], dy=e.clientY-down[1]; down=null;

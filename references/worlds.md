@@ -1,6 +1,6 @@
 # The world library
 
-`assets/library/worlds.js` is included in every build. It holds fourteen ready-made worlds, and `assets/library/worlds2.js` (also included in every build) and `worlds3.js` hold twelve more each, and `worlds4.js` holds six under water: forty-four in all. A world is the 3D half of a scene: camera poses, the `build` function, labels pinned to 3D points, and framing. You supply the other half: id, title, beats, text.
+`assets/library/worlds.js` is included in every build. It holds fourteen ready-made worlds, and `assets/library/worlds2.js` (also included in every build) and `worlds3.js` hold twelve more each, `worlds4.js` holds six under water, and `worlds5.js` to `worlds7.js` hold thirty places on land and in space: seventy-four in all. A world is the 3D half of a scene: camera poses, the `build` function, labels pinned to 3D points, and framing. You supply the other half: id, title, beats, text.
 
 See them all: `scripts/build.sh out/gallery.html "World gallery" assets/examples/gallery.js`, then open `out/gallery.local.html`. `assets/examples/gallery.js` is also the shortest example of using each one.
 
@@ -74,7 +74,46 @@ Give the scene as many beats as the world animates (the "beats" column). Fewer i
 | `wreck` | The bow of an ocean liner on the sea floor, found by a submarine's lamps, then seen from above the deck | 3 | 1: the bow |
 | `survey` | A landscape of exactly 100,000 points. A share lights up (`mapped:.287`), then one single point flares. For "how much of this do we know" with true counts | 3 | 3: lit, unlit, the one point |
 
-Layout notes: most worlds put the subject right of centre and expect text in `tl` and `bl`. `monoliths`, `blocks`, `ribbons` and `pier` fill the width, so keep text to the top-left. `city`, `gyro` and several others already set a scrim. `gates` is centred (no `shift`), so keep its text to the top-left. The worlds in `worlds2.js` and `worlds3.js` share small helpers under `W2` (a rock plinth, far islands, a segment placer); copy the ones you need along with a world.
+### Places: Japan, home, nature, landmarks, space
+
+All have 3 beats unless noted. The last column is the tune `MUSIC.theme='auto'` picks. Any world can be given another sky with `over` only by copying it; most of these change sky by themselves over the beats.
+
+| world | what happens | good for | music |
+|---|---|---|---|
+| `torii` | A path of red shrine gates among blossom trees, then a snow-capped mountain above them | journeys, Japan, a way in | koto |
+| `pagoda` | A five-storey pagoda by a pond lights up floor by floor; lanterns float on the water | levels, stages, Japan | koto |
+| `tokyo` | A neon street in the rain; signs come on, people with umbrellas. `signs:[...]` sets the sign texts | city, night, markets | neon |
+| `zen` | A raked stone garden with four stones; evening lanterns | focus, one calm idea | koto |
+| `backyard` | A family house, lawn, swing, grill and a dog; afternoon, golden hour, then string lights | home, family, community | sunny |
+| `suburb` | Five houses on a street light up in turn; a car comes home. 5 labels | neighbours, customers, five items | lullaby |
+| `bedroom` | A desk by a rainy window; lamp, laptop, then morning. `screen:[...]` sets the laptop text | working late, students, solo makers | lofi |
+| `cabin` | A log cabin in deep snow, a snowman, then northern lights | winter, shelter, holidays | winter |
+| `island` | A whole tropical island with palms, a hut and a jetty; sunset and torches | freedom, focus, travel | ocean |
+| `nightsky` | Two people and a telescope under the Milky Way; a constellation draws itself. `stars`, `lines` | wonder, connecting dots | night |
+| `forest` | A misty forest; sunbeams break through, deer step out | nature, clarity | wonder |
+| `meadow` | Thousands of flowers open in a wave below a windmill | growth, spring | sunny |
+| `beach` | A palm beach, a walk by the water, a bonfire at sunset | rest, travel, friends | sunny |
+| `autumn` | A lake in the fall; a gust brings the leaves down, a boat drifts out | change, letting go | calm |
+| `desert` | A sandstorm clears to show three pyramids; a camel caravan | uncertainty, history | tension |
+| `savanna` | Elephants walk past, giraffes against a huge sun | legacy, wildlife | adventure |
+| `volcano` | A volcano smokes, erupts, and lava reaches the sea | pressure, tipping points | epic |
+| `campfire` | Friends, tents and a fire that catches; sparks and stars | stories, teams | calm |
+| `waterfall` | A jungle waterfall with mist and a rainbow | flow, energy, a source | wonder |
+| `sprout` | A seed breaks the soil, climbs, and flowers. 3 labels | starting small, education | lullaby |
+| `temple` | Columns rise one by one, then the roof settles. `pillars:[...]` names up to six | pillars of an argument | adventure |
+| `castle` | A drawbridge comes down, torches, then banners by day | defence, strategy, history | adventure |
+| `skyline` | A waterfront city lights up from the ground; fireworks | launches, wins, companies | jazz |
+| `library` | A hall of books; some slide out, open and fly | research, knowledge | calm |
+| `stage` | A concert or keynote stage. `screen:["Big line","small line"]` fills the wall; crowd and beams | reveals, announcements | neon |
+| `carnival` | A Ferris wheel lights up, then the whole fair | celebration, cycles | playful |
+| `mars` | A rover, then habitat domes, then people and a landing | bold plans, the future | space |
+| `moonbase` | A lander, an astronaut plants a flag, the Earth rises | perspective, firsts | space |
+| `farm` | Bare soil, rows of crops, then harvest with a tractor | results over time, seasons | sunny |
+| `gallery` | An exhibition hall that hangs pictures. `items:[{src,title}]`, 1 to 4, one per beat | portfolios, products, photos | lofi |
+
+Pass `tags:[]` to remove their default labels, or `labels:[...]` to replace them.
+
+Layout notes: most worlds put the subject right of centre and expect text in `tl` and `bl`. `monoliths`, `blocks`, `ribbons` and `pier` fill the width, so keep text to the top-left. `city`, `gyro` and several others already set a scrim. `gates` is centred (no `shift`), so keep its text to the top-left. The places in `worlds5.js` to `worlds7.js` keep their subject right of centre, so text goes bottom-left (they set `foot`, a dark backing there) or top-left. The worlds in `worlds2.js` and `worlds3.js` share small helpers under `W2` (a rock plinth, far islands, a segment placer); copy the ones you need along with a world.
 
 ## Changing a world
 

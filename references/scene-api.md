@@ -4,9 +4,9 @@ Contents: files and load order · theme · scene fields · beats and state · te
 
 ## Files and load order
 
-`build.sh` concatenates, inside one script tag: `kit.js`, `env.js`, the world library (`worlds.js` to `worlds4.js`), then your scene files in the order given, then `engine.js` in a second tag. Everything shares one global scope. Scene order in the talk is the order of `SC.push` calls.
+`build.sh` concatenates, inside one script tag: `kit.js`, `env.js`, `music.js`, the world library (`worlds.js` to `worlds7.js` and `props.js`), then your scene files in the order given, then `engine.js` in a second tag. Everything shares one global scope. Scene order in the talk is the order of `SC.push` calls.
 
-Your scene files can define their own top-level `const` helpers. Names already taken: `SC, THEME, INK, PAPER, EMBER, ICE, L, hdr, V3, RNG, lerp, clamp01, NZ, K, setI, ext, SKYS, SKY_GL, WAVE_GL, jhash, jnoise, jfbm, W2, W4, TW4, WATER, METER, WORLDS, finish, seaWorld`, and the scratch objects `_m _q _s _p _e _c`.
+Your scene files can define their own top-level `const` helpers. Names already taken: `SC, THEME, INK, PAPER, EMBER, ICE, L, hdr, V3, RNG, lerp, clamp01, NZ, K, setI, ext, SKYS, SKY_GL, WAVE_GL, jhash, jnoise, jfbm, W2, W4, W5, W6, TW4, WD, LB, MUSIC, MT, Band, WATER, METER, WORLDS, finish, seaWorld`, and the scratch objects `_m _q _s _p _e _c`.
 
 `ext(id, {...})` merges more fields into a scene already pushed. Useful for keeping text in one file and worlds in another.
 
@@ -46,6 +46,7 @@ Typefaces: `Object.assign(THEME,{display:'Barlow Condensed',weight:600,body:'Bar
 | `shadows` | `false` turns off shadows from the sun |
 | `parallax` | how far the view leans with the mouse, default .028; 0 for none |
 | `arc` | `false` makes camera moves straight. By default they swing round the look point, so they never pass through the subject |
+| `music`, `ambient` | tune and background sound for this scene, see music.md |
 | `near` | camera near plane, default .3 |
 | `beats` | array of `{dur, note}`; `dur` is seconds for that beat's animation; max 4 beats |
 | `layers` | text blocks (below) |
@@ -161,7 +162,7 @@ A plane you turn to lie flat by remapping coordinates in the vertex shader will 
 
 ## Presenter controls (built in)
 
-Right arrow, space or click advances; left arrow goes back; N speaker notes with a clock and what comes next; A plays the talk by itself, timed from the length of each note; O overview; F full screen; ? help. Swipe on touch. The address hash `#s5` opens scene 5.
+Right arrow, space or click advances; left arrow goes back; N speaker notes with a clock and what comes next; M music on or off; A plays the talk by itself, timed from the length of each note; O overview; F full screen; ? help. Swipe on touch. The address hash `#s5` opens scene 5.
 
 ## The screenshot URL
 

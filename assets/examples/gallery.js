@@ -1,6 +1,7 @@
 /* Gallery: every world in the library, with placeholder text. Build it to see what each one does:
      scripts/build.sh out/gallery.html "World gallery" assets/examples/gallery.js
    Each entry is the whole pattern for using a world: spread WORLDS.name(options) first, then your text. */
+MUSIC.theme='auto'; MUSIC.volume=.4;
 const show=(world,title,n,opts,extra)=>SC.push(Object.assign({},WORLDS[world](opts||{}),{
   id:world, title, kind:[0,2,1,3,4][SC.length%5],
   beats:Array.from({length:n},(_,i)=>({dur:2.6,note:'Step '+(i+1)+' of '+n+' in the '+world+' world.'})),
@@ -51,4 +52,34 @@ show('glow','Light in the dark',3);
 show('vents','Energy from below',3);
 show('wreck','What was left behind',3);
 show('survey','How much we know',3);
+show('torii','A path through the gates',3);
+show('pagoda','Light, floor by floor',3);
+show('tokyo','A street in the rain',3);
+show('zen','One calm idea',3);
+show('backyard','A family evening',3);
+show('suburb','A street comes home',3);
+show('bedroom','Working late',3);
+show('cabin','Deep snow',3);
+show('island','A place of your own',3);
+show('nightsky','Under the stars',3);
+show('forest','Light through the trees',3);
+show('meadow','Everything in bloom',3);
+show('beach','A day by the water',3);
+show('autumn','Leaves coming down',3);
+show('desert','When the dust clears',3);
+show('savanna','The long walk',3);
+show('volcano','Pressure released',3);
+show('campfire','Around the fire',3);
+show('waterfall','A source of power',3);
+show('sprout','From a seed',3);
+show('temple','Built on pillars',3);
+show('castle','Behind strong walls',3);
+show('skyline','A city lights up',3);
+show('library','Everything we know',3);
+show('stage','The big reveal',3);
+show('carnival','A night out',3);
+show('mars','The next home',3);
+show('moonbase','Looking back',3);
+show('farm','Sow, grow, harvest',3);
+show('gallery','Your work on the wall',3);
 show('sea','A place to close',2,{sunrise:true},{id:'sunrise'});

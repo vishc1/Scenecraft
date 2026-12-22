@@ -1,6 +1,6 @@
 ---
 name: scenecraft
-description: Build a full-window, cinematic 3D presentation as one HTML page - every "slide" is a live three.js world (ocean, sky, islands, instanced geometry, bloom) with a camera that flies to a new position on each click, text and labels tracked to 3D points, transitions between scenes, and speaker notes. Use this whenever the user wants a presentation, talk, deck, keynote, pitch, explainer, lesson, or story on ANY topic that should feel like a film or a 3D game rather than flat slides - including when they say things like "make it insane", "most amazing presentation", "3D", "like a game", "cinematic", "WebGL", "immersive", "not boring slides", or point at an example of an animated 3D talk. Also use it to extend or restyle a talk that was built with this kit.
+description: Build a full-window, cinematic 3D presentation as one HTML page - every "slide" is a live three.js world (ocean, sky, islands, instanced geometry, bloom) with a camera that flies to a new position on each click, text and labels tracked to 3D points, transitions between scenes, and speaker notes. Use this whenever the user wants a presentation, talk, deck, keynote, pitch, explainer, lesson, portfolio, or story on ANY topic that should feel like a film or a 3D game rather than flat slides - including when they say things like "make it insane", "most amazing presentation", "3D", "like a game", "cinematic", "WebGL", "immersive", "not boring slides", or point at an example of an animated 3D talk. Also use it to extend or restyle a talk that was built with this kit.
 ---
 
 # Scenecraft
@@ -20,7 +20,7 @@ Work in a scratch folder. Copy nothing from the skill; reference it in place.
 1. **Write the story as beats before any code.** List 8 to 14 scenes. For each: a title, the one idea, and 2 to 4 beats (a beat is one click; it reveals text and moves the world). Share the scene list with the user in a few lines and keep going unless the brief is unclear.
 2. **Pick a visual metaphor per scene** (see "Choosing the world" below). This is the step that decides whether the talk is good. Spend real thought here.
 3. **Pick the look once**: four theme colours and the typefaces in `THEME` (see `references/scene-api.md`; two talks should not share a typeface by accident), and a sky or water preset per scene so the talk has a time-of-day arc.
-4. **Write scenes** in one or more `scenes-*.js` files. For each scene decide: reuse a world from the library (`WORLDS.name(...)`, forty-four of them, see `references/worlds.md`), adapt one by copying its code, or build a new world. Aim for a mix; a talk made only of library worlds looks like every other talk made with this kit, so design at least a few worlds for this subject. Copy `assets/examples/starter-any-topic.js` into your scratch folder as the starting point: it is a working four-scene talk with placeholder text (title, a list of numbers as towers, one-becomes-many, sunrise close), its own colour theme and a custom sky, so you can build and render it before changing anything. Then read `assets/examples/down.js`, the best finished talk in the kit: ten scenes, its own type and palette, a depth meter, a recurring submarine that carries the story, library worlds next to worlds made for the subject, and a source in every note. `assets/examples/example-scenes.js` has three more single scenes. Read `references/scene-api.md` for the format and the helpers. The starter's four shapes are a floor, not a template for the whole talk: most scenes should be worlds you design for this subject.
+4. **Write scenes** in one or more `scenes-*.js` files. For each scene decide: reuse a world from the library (`WORLDS.name(...)`, seventy-four of them, see `references/worlds.md`), adapt one by copying its code, or build a new world. Aim for a mix; a talk made only of library worlds looks like every other talk made with this kit, so design at least a few worlds for this subject. Copy `assets/examples/starter-any-topic.js` into your scratch folder as the starting point: it is a working four-scene talk with placeholder text (title, a list of numbers as towers, one-becomes-many, sunrise close), its own colour theme and a custom sky, so you can build and render it before changing anything. Then read `assets/examples/down.js`, the best finished talk in the kit: ten scenes, its own type and palette, a depth meter, a recurring submarine that carries the story, library worlds next to worlds made for the subject, and a source in every note. `assets/examples/example-scenes.js` has three more single scenes. Read `references/scene-api.md` for the format and the helpers. The starter's four shapes are a floor, not a template for the whole talk: most scenes should be worlds you design for this subject.
 5. **Build**: `scripts/build.sh out/talk.html "Talk Title" scenes-a.js scenes-b.js`
 6. **Look at every scene** before showing anyone, and watch the important ones move with `scripts/gif.sh out/talk.local.html <sceneId> <beats> shots/x.gif`, which sweeps every beat into a GIF. Stills: `scripts/shot.sh out/talk.local.html <sceneId>.<beat> shots/x.png`, then four to an image with `scripts/sheet.sh`. Fix what you see, rebuild, re-shoot. Check two scenes at phone size (`420,860`) and the plain startup path (`shot.sh page "" out.png`).
 7. **Publish** the built file (as an artifact if that tool is available) and tell the user plainly what you verified and what you did not. Stills prove the scenes build and are framed; they do not prove motion, transitions or frame rate. Say that.
@@ -46,6 +46,10 @@ Treat the draft as a first pass that proves the pipeline, then do the real work:
 - Pictures are counted, not imported. Tell the user which slides had images so they can decide what to do about them.
 
 For other sources: export Google Slides or Keynote to `.pptx` first (use a Drive connector if one is available); for a Slides artifact, save its `project/slides/*.html` and `deck.json` to a folder and pass the slides folder; PDF needs the `pdftotext` command.
+
+## Making a portfolio
+
+When the user gives you their own work (pictures, a CV, a website, a GitHub name) and wants it shown, read `references/portfolio.md` and use `scripts/portfolio.py`. Use only facts they supplied.
 
 ## Choosing the world
 
@@ -93,6 +97,7 @@ The engine blends the camera through `cams` as beats complete, projects `tags` e
 - **One axis.** If the story moves along a number (depth, years, money, altitude), set `METER` and give each scene `meter` values. The audience always knows where they are.
 - **The title can act.** `K.text` letters stand in the world; let them sink, burn, fall or be built in the first click.
 - **Honest scale.** When you compare sizes, model them in the same units and say so on screen, including what is not to scale.
+- **Sound, if it suits the room.** `MUSIC.theme='auto'` gives each world a tune and a background sound (`references/music.md`). Offer it; do not surprise a formal audience with it.
 - **Change the place, not only the object.** Do not set every scene at sunset on the sea. Go under water, underground, into space, into a data landscape.
 
 ## Standards to hold
@@ -106,8 +111,10 @@ The engine blends the camera through `cams` as beats complete, projects `tags` e
 ## Reference files
 
 - `references/scene-api.md`: the scene format, text zones and classes, camera and framing maths, the `K` helpers, HDR colour, instancing, transitions, the screenshot URL. Read before writing scenes.
-- `references/worlds.md`: the forty-four ready-made worlds, their beats and labels, how to adapt one, and how to add your own to the library. Read when choosing worlds.
-- `references/environment.md`: `K.env` options, the fifteen sky presets (including an aurora) and how to add one, ocean level and wave height, islands, blending two skies for a sunrise, when not to use the ocean. Read when a scene needs a place.
+- `references/worlds.md`: the seventy-four ready-made worlds, their beats and labels, how to adapt one, and how to add your own to the library. Read when choosing worlds.
+- `references/environment.md`: `K.env` options, the twenty-seven sky presets (including an aurora) and how to add one, ocean level and wave height, islands, blending two skies for a sunrise, when not to use the ocean. Read when a scene needs a place.
+- `references/music.md`: sixteen built-in tunes and nine background sounds. Read when the talk should have music.
+- `references/portfolio.md`: turning somebody's work into a talk.
 - `references/lessons.md`: failure modes and fixes (overexposure, invisible water, tags off screen, black unlit objects against bright skies, patch scripts that silently fail). Read once at the start.
 - `scripts/slides_in.py`: reads an existing slideshow and writes an outline and a first-draft scene file.
 - `assets/examples/down.js`: the showcase talk. Copy its patterns.

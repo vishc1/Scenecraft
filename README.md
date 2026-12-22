@@ -6,7 +6,7 @@ Turns any topic into a cinematic 3D talk: every slide is a live world with a fly
 
 **[See a live talk built with it: The Intelligence Explosion](https://claude.ai/artifact/J4SyaHXBnjDKvprNXqGWYJ)** (14 scenes; right arrow or click to advance, `N` for speaker notes).
 
-Scenecraft is a skill for [Claude Code](https://claude.com/claude-code). It gives Claude a tested 3D engine, an environment kit and a library of forty-four ready-made worlds, so its effort goes into your story instead of the plumbing. You can also use it by hand.
+Scenecraft is a skill for [Claude Code](https://claude.com/claude-code). It gives Claude a tested 3D engine, an environment kit and a library of seventy-four ready-made worlds, so its effort goes into your story instead of the plumbing. You can also use it by hand.
 
 ## See what it makes
 
@@ -25,6 +25,20 @@ Scenecraft is a skill for [Claude Code](https://claude.com/claude-code). It give
 scripts/build.sh out/down.html "Down" assets/examples/down.js && open out/down.html
 ```
 
+## Turn your portfolio into a 3D talk
+
+![A sample portfolio in two styles](docs/portfolio.jpg)
+
+Give Claude your pictures, CV, website or GitHub name and ask for a portfolio, or run it yourself:
+
+```sh
+python3 scripts/portfolio.py my-work/ --style japan --out out/me.js      # a folder of pictures, or a portfolio.md
+python3 scripts/portfolio.py github:yourname --style space --out out/me.js
+scripts/build.sh out/portfolio.html "Your Name" out/me.js
+```
+
+Your pictures hang in a gallery the camera walks through, with your experience, skills and contact around it. Eleven styles: `japan` `night` `island` `snow` `home` `nature` `city` `space` `castle` `beach` `autumn`. The result is one file with the pictures inside. The format is in [the sample](assets/examples/portfolio/portfolio.md).
+
 ## What it can do
 
 | | |
@@ -38,9 +52,12 @@ scripts/build.sh out/down.html "Down" assets/examples/down.js && open out/down.h
 
 ![The sun rises over the bay](docs/sunrise.gif)
 
-**A sky that changes.** Fifteen skies (eclipse, night, pre-dawn, blue hour, dusk, dawn, noon, golden hour, rose, storm, moonlit, lagoon, emerald, rust and an aurora) and blending between them, so a talk can open at night and close at sunrise, or a storm can break into gold.
+**A sky that changes.** Twenty-seven skies, from sakura morning, snow day and neon night to Mars and the Moon, and blending between them, so a talk can open at night and close at sunrise, or a storm can break into gold.
 
 Built in:
+
+- Sixteen tunes and nine background sounds (rain, waves, fire, birds...) made by the page itself: no files, no licences. `M` turns them off
+- Land, trees, grass that moves, houses, people, animals, snow, rain, petals and fire
 
 - An ocean with waves, sun glitter and true reflections of everything standing in it
 - Islands, sea stacks, a lighthouse, birds, clouds, stars and a moon
@@ -52,7 +69,19 @@ Built in:
 - Speaker notes, an overview, full screen, keyboard and swipe controls
 - Phone layout, reduced-motion support, and automatic resolution scaling on slow GPUs
 
-## Forty-four ready-made worlds
+## Seventy-four ready-made worlds
+
+| | |
+|---|---|
+| ![Walking through red shrine gates](docs/torii.gif) | ![Neon signs come on in the rain](docs/tokyo.gif) |
+| ![A backyard goes from afternoon to a lantern-lit night](docs/backyard.gif) | ![A snowy cabin as night falls and the northern lights appear](docs/cabin.gif) |
+| ![A constellation draws itself under the Milky Way](docs/nightsky.gif) | ![A Ferris wheel lights up](docs/carnival.gif) |
+
+![Thirty places: Japan, home, nature, landmarks, space](docs/gallery4.jpg)
+
+`torii` · `pagoda` · `tokyo` · `zen` · `backyard` · `suburb` · `bedroom` · `cabin` · `island` · `nightsky` · `forest` · `meadow` · `beach` · `autumn` · `desert` · `savanna` · `volcano` · `campfire` · `waterfall` · `sprout` · `temple` · `castle` · `skyline` · `library` · `stage` · `carnival` · `mars` · `moonbase` · `farm` · `gallery`
+
+And the first forty-four:
 
 ![Twelve of the library worlds](docs/gallery.jpg)
 
@@ -155,10 +184,11 @@ To share a world you built, give it the library shape (`WORLDS.name = (options) 
 | Path | What it is |
 |---|---|
 | `SKILL.md` | The instructions Claude follows: story first, one visual idea per scene, build, look at every scene, publish |
-| `assets/engine/` | The engine and the environment kit (ocean, skies, islands, birds) |
-| `assets/library/worlds.js` to `worlds4.js` | The forty-four ready-made worlds |
+| `assets/engine/` | The engine, the environment kit (ocean, skies, land, under water) and the music |
+| `assets/library/` | The seventy-four ready-made worlds, and `props.js`: ground, trees, houses, people, weather |
 | `assets/examples/` | `starter-any-topic.js` (a blank four-scene talk), `gallery.js` (every world), `down.js` (the showcase talk), `example-scenes.js` (three finished scenes) |
 | `scripts/build.sh` | Assembles one HTML file from the engine and your scene files |
+| `scripts/portfolio.py` | Turns pictures, a portfolio.md or a GitHub name into a talk |
 | `scripts/slides_in.py` | Reads an existing slideshow and writes an outline and a first-draft scene file |
 | `scripts/shot.sh`, `sheet.sh`, `gif.sh` | Render a still of any scene, tile four stills, or render a scene in motion as a GIF |
 | `references/` | The scene format, the world library, the environment options, and lessons learned |

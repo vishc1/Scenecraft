@@ -29,6 +29,18 @@ build({scene}){ const env=K.env(scene,'dusk',{amp:.7}); /* ... */ return {env, u
 | `aurora` | polar night with moving curtains of light | wonder. `aur` sets the strength (0 to about 2), `aurC` the colour |
 
 Vary presets across the talk so it has a time-of-day arc.
+| `bluebird` | clear bright day, white clouds | homes, farms, everyday places |
+| `sakura` | soft pink spring light | Japan, gentle openings |
+| `overcast` | flat grey daylight | honest, serious subjects |
+| `neon` | purple city night | streets, fairs, screens |
+| `snowday` | pale winter day | snow |
+| `dune` | hot yellow day | deserts |
+| `harvest` | warm autumn afternoon | woods, lakes, crops |
+| `tropic` | deep blue over turquoise water | islands, beaches |
+| `embers` | red, smoky | volcanoes, crisis |
+| `mars` | dusty orange with a small white sun | Mars |
+| `candy` | pink and violet | playful, unreal places |
+| `lunar` | black sky, hard white sun | the Moon, airless places |
 
 The aurora works on any preset: pass `{aur:.8}` in the options, or animate it with `env.U.uAur.value.w = k` in `update`. It reflects in the water.
 
@@ -101,3 +113,16 @@ Space scenes (use `K.stars`, a nebula backdrop sphere and a sun sprite), interio
 Lit things are tinted and faded by the water: distant things turn blue, reds go first. Options: `fog` (.006 clear to .016 thick), `ca` caustics, `shaft` light shafts, `snow` drifting particles, `sun:[x,y,z]`, and `top` `mid` `bot` colours. `env.lamp([x,y,z],strength,radius)` lights the particles around a lamp. Set `rays:0` in dark presets, and `material.fog=false` on glowing points.
 
 In the dark presets, light one subject strongly and let the rest go. One `SpotLight` on a detailed surface looks better than several soft lights.
+
+## On land
+
+`W5.land(scene, sky, opts)` gives sky and rolling ground in one call and returns `env`. Options: `h(x,z)` height, `color`, `far` (the colour of the hills), `hills` (their height), `flat` (radius that stays level), `water:true` (a pond or sea wherever the ground dips below 0, with true reflections), `paint(colour,x,z,y)`, and `env:{...}` for K.env options. Then add:
+
+- `W5.plant(scene,kind,[[x,y,z,scale,turn],...],{color})`: oak, blossom, maple, tall, acacia, pine, snowpine, palm, bamboo
+- `W5.grass(scene,n,where,h,{size,color})`, `W5.fall(scene,kind)` for petal, leaf, snow, rain, dust, firefly, ember; `W5.smoke`, `W5.fire`, `W5.bulbs`
+- `W5.house({...})`, `W5.torii()`, `W5.eaves()` (a curved roof), `W5.carGeo(colour)`
+- `W5.person({top,legs,hair,skin,sit})`, `W5.beast('dog'|'deer'|'elephant'|'giraffe'|'camel')`
+
+Set `W5.T.value=st.T` at the start of `update` so wind, weather and smoke move. `W5.fall` and the others return a function that takes an amount from 0 to 1.
+
+**Skies that change.** `env.seq(['bluebird','golden','moonlit'], k)` runs through several skies in order as `k` goes 0, 1, 2. It is how `backyard` goes from afternoon to night.
