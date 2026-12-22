@@ -86,3 +86,18 @@ SKYS.storm={sun:[.2,.3,-.93],zen:0x0a0e14,hor:0x39424c,sunC:0xcfd8e6,cloudC:0x2a
 ## When not to use the ocean
 
 Space scenes (use `K.stars`, a nebula backdrop sphere and a sun sprite), interiors and tunnels, and scenes whose whole point is an abstract object filling the frame. Even then, give the scene a backdrop so the frame is not empty.
+
+## Under water
+
+`K.under(scene, preset, opts)` replaces the sky and sea with water. Return its result as `env`, like `K.env`.
+
+| preset | look | use for |
+|---|---|---|
+| `reef` | bright turquoise, moving caustics, light shafts, the surface shimmering overhead | life, plenty, a bright opening |
+| `twilight` | deep blue fading down | scale, one large thing passing |
+| `midnight` | almost black | glowing things only; bring your own lights |
+| `abyss` | black with a trace of blue from above | sea floor scenes lit by a vehicle |
+
+Lit things are tinted and faded by the water: distant things turn blue, reds go first. Options: `fog` (.006 clear to .016 thick), `ca` caustics, `shaft` light shafts, `snow` drifting particles, `sun:[x,y,z]`, and `top` `mid` `bot` colours. `env.lamp([x,y,z],strength,radius)` lights the particles around a lamp. Set `rays:0` in dark presets, and `material.fog=false` on glowing points.
+
+In the dark presets, light one subject strongly and let the rest go. One `SpotLight` on a detailed surface looks better than several soft lights.

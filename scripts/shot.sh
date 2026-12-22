@@ -11,6 +11,8 @@ CH="${CHROMIUM_PATH:-}"
 [ -z "$CH" ] && [ -x "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" ] && CH="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 [ -z "$CH" ] && CH=$(command -v chromium || command -v chromium-browser || command -v google-chrome || true)
 [ -z "$CH" ] && { echo "no Chromium found; set CHROMIUM_PATH" >&2; exit 3; }
-"$CH" --headless --hide-scrollbars --enable-unsafe-swiftshader --use-angle=swiftshader --ignore-gpu-blocklist \
+# On a Mac the GPU draws the still in a second or two; elsewhere, or with SOFT=1, the software renderer does it.
+if [ "$(uname)" = Darwin ] && [ -z "$SOFT" ]; then GL="--use-angle=metal --enable-gpu"; else GL="--enable-unsafe-swiftshader --use-angle=swiftshader"; fi
+nice -n 15 "$CH" --headless --hide-scrollbars $GL --ignore-gpu-blocklist \
   --window-size="${4:-1280,720}" --virtual-time-budget=9000 --screenshot="$OUT" "file://$PAGE?shot=$2" >/dev/null 2>&1
 [ -s "$OUT" ] && echo "$OUT" || { echo "render failed for $2" >&2; exit 4; }

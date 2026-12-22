@@ -39,3 +39,16 @@ Each of these cost real time. Read once before you start.
 **Facts from memory need flagging.** Put sources on the scene and in the notes, keep quotations exact or leave them out, label extrapolations and illustrative shapes as such, and tell the user which figures you did not look up.
 
 **Expect the user to raise the bar in steps.** Flat slides, then animated 2D, then real 3D, then environments, then "some parts are blank". Aim one level above what was asked on the first pass: real 3D worlds inside an environment, with every frame filled.
+
+## Lessons from the second engine pass
+
+**White or black bars at the edge of a glowing shape are NaN.** `pow(1.-x, n)` goes wrong when `x` is a hair over 1, which happens at anti-aliased edges, and bloom spreads the bad pixel. Clamp first: `pow(clamp(1.-x,0.,1.),n)`.
+
+**Stripes on stacked or thin geometry are depth precision.** Raise `near` (default .3) before moving geometry.
+
+**A light behind the subject needs a small light in front.** The best stills came from one strong warm light on a detailed surface plus a dim blue one from behind.
+
+**Check sizes against each other.** First guesses made shrimp as big as dogs. Look at the smallest and largest thing in the same still.
+
+**If every scene is a sunset over the sea, the talk blurs together.** What helped was new places, a recurring character and one number that runs through the whole talk.
+

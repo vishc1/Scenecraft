@@ -10,32 +10,38 @@ addEventListener('error',e=>fail(e.message+' @'+e.lineno));
 
 /* ---------- renderer and post chain: scene (HDR, MSAA) -> bloom -> tone map -> transition ---------- */
 let R=null, HF, rtS, rtR, rc, rtH1, rtH2, rtQ1, rtQ2, rtA, rtB, W=2, H=2, FIT=1, q=1;
-try{ R=new THREE.WebGLRenderer({canvas:cv,antialias:false,alpha:false,powerPreference:'high-performance',preserveDrawingBuffer:!!SHOT}); R.setPixelRatio(1); }catch(e){ R=null; }
+try{ R=new THREE.WebGLRenderer({canvas:cv,antialias:false,alpha:false,powerPreference:'high-performance',preserveDrawingBuffer:!!SHOT}); R.setPixelRatio(1); R.shadowMap.enabled=true; R.shadowMap.type=THREE.PCFSoftShadowMap; R.shadowMap.autoUpdate=false; }catch(e){ R=null; }
 const FSV='varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}';
 const mk=(frag,uni)=>new THREE.ShaderMaterial({vertexShader:FSV,fragmentShader:frag,uniforms:uni,depthTest:false,depthWrite:false});
-let fsMesh, fsScene, fsCam, mBright, mBlur, mComp, mFinal;
+let fsMesh, fsScene, fsCam, mBright, mBlur, mComp, mFinal, mRays, rtG, pmrem;
 if(R){ const gl2=R.capabilities.isWebGL2; HF=gl2&&R.extensions.get('EXT_color_buffer_float')?THREE.HalfFloatType:THREE.UnsignedByteType;
   const o={type:HF,format:THREE.RGBAFormat,minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,depthBuffer:false};
-  rtS=gl2?new THREE.WebGLMultisampleRenderTarget(2,2,{type:HF,format:THREE.RGBAFormat}):new THREE.WebGLRenderTarget(2,2,{type:HF});
+  rtS=gl2?new THREE.WebGLMultisampleRenderTarget(2,2,{type:HF,format:THREE.RGBAFormat,stencilBuffer:true}):new THREE.WebGLRenderTarget(2,2,{type:HF});
   rtR=new THREE.WebGLRenderTarget(2,2,{type:HF,format:THREE.RGBAFormat,minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter}); rc=new THREE.PerspectiveCamera();
-  rtH1=new THREE.WebGLRenderTarget(2,2,o); rtH2=new THREE.WebGLRenderTarget(2,2,o); rtQ1=new THREE.WebGLRenderTarget(2,2,o); rtQ2=new THREE.WebGLRenderTarget(2,2,o);
+  rtH1=new THREE.WebGLRenderTarget(2,2,o); rtH2=new THREE.WebGLRenderTarget(2,2,o); rtQ1=new THREE.WebGLRenderTarget(2,2,o); rtQ2=new THREE.WebGLRenderTarget(2,2,o); rtG=new THREE.WebGLRenderTarget(2,2,o);
+  try{ pmrem=new THREE.PMREMGenerator(R); }catch(e){ pmrem=null; }
   const lo={minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,depthBuffer:false}; rtA=new THREE.WebGLRenderTarget(2,2,lo); rtB=new THREE.WebGLRenderTarget(2,2,lo);
   fsCam=new THREE.OrthographicCamera(-1,1,1,-1,0,1); fsScene=new THREE.Scene(); fsMesh=new THREE.Mesh(new THREE.PlaneGeometry(2,2)); fsMesh.frustumCulled=false; fsScene.add(fsMesh);
   mBright=mk('varying vec2 vUv;uniform sampler2D t;uniform float th;void main(){vec3 c=min(texture2D(t,vUv).rgb,vec3(40.));float l=max(c.r,max(c.g,c.b));gl_FragColor=vec4(c*smoothstep(th,th+.7,l),1.);}',{t:{value:null},th:{value:1.05}});
   mBlur=mk('varying vec2 vUv;uniform sampler2D t;uniform vec2 d;void main(){vec3 c=texture2D(t,vUv).rgb*.227;c+=(texture2D(t,vUv+d*1.385).rgb+texture2D(t,vUv-d*1.385).rgb)*.316;c+=(texture2D(t,vUv+d*3.231).rgb+texture2D(t,vUv-d*3.231).rgb)*.0703;gl_FragColor=vec4(c,1.);}',{t:{value:null},d:{value:new THREE.Vector2()}});
-  mComp=mk('varying vec2 vUv;uniform sampler2D t,b1,b2;uniform float s,ex;vec3 aces(vec3 x){return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}void main(){vec3 c=texture2D(t,vUv).rgb+texture2D(b1,vUv).rgb*.28*s+texture2D(b2,vUv).rgb*.42*s;c=aces(c*ex);gl_FragColor=vec4(pow(c,vec3(1./2.2)),1.);}',{t:{value:null},b1:{value:null},b2:{value:null},s:{value:1},ex:{value:1}});
+  /* sun rays: bright pixels near the sun, smeared away from it. Anything in front of the sun cuts the rays */
+  mRays=mk(NZ+'varying vec2 vUv;uniform sampler2D t;uniform vec2 S;uniform float k,asp;void main(){ vec2 d=(vUv-S)*.86/36.; vec2 p=vUv-d*hash(gl_FragCoord.xy); vec3 c=vec3(0.); float w=1.; for(int i=0;i<36;i++){ vec3 s=min(texture2D(t,clamp(p,.001,.999)).rgb,vec3(5.)); vec2 q=(p-S)*vec2(asp,1.); c+=s*smoothstep(.9,2.6,max(s.r,max(s.g,s.b)))*exp(-dot(q,q)*7.)*w; w*=.968; p-=d; } gl_FragColor=vec4(c/36.*k,1.); }',{t:{value:null},S:{value:new THREE.Vector2()},k:{value:0},asp:{value:1}});
+  mComp=mk('varying vec2 vUv;uniform sampler2D t,b1,b2,g;uniform float s,ex,gk;vec3 aces(vec3 x){return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}void main(){vec3 c=texture2D(t,vUv).rgb+texture2D(b1,vUv).rgb*.28*s+texture2D(b2,vUv).rgb*.42*s+texture2D(g,vUv).rgb*gk;c=aces(c*ex);float lu=dot(c,vec3(.3,.59,.11));c=mix(vec3(lu),c,1.08);c=mix(c,c*c*(3.-2.*c),.08);gl_FragColor=vec4(pow(c,vec3(1./2.2)),1.);}',{t:{value:null},b1:{value:null},b2:{value:null},s:{value:1},ex:{value:1},g:{value:null},gk:{value:0}});
   mFinal=mk(NZ+`varying vec2 vUv;uniform sampler2D tA,tB;uniform float uK,uKind,uT;uniform vec2 uRes;uniform vec3 EM;
    void main(){ vec2 q=vUv; vec2 p=(q-.5)*vec2(uRes.x/uRes.y,1.); vec3 c;
-    if(uK>=1.) c=texture2D(tA,q).rgb; else { float k=uK; vec3 a=texture2D(tA,q).rgb, b=texture2D(tB,q).rgb;
+    if(uK>=1.){ vec2 ca=p*dot(p,p)*.0032; c=vec3(texture2D(tA,q-ca).r,texture2D(tA,q).g,texture2D(tA,q+ca).b); } else { float k=uK; vec3 a=texture2D(tA,q).rgb, b=texture2D(tB,q).rgb;
      if(uKind<1.5&&uKind>.5){ float r=length(p), Rr=k*k*1.5; float m=smoothstep(Rr,Rr-.03,r); c=mix(b,a,m)+EM*exp(-abs(r-Rr)*36.)*(1.-k)*1.6; }
      else if(uKind<2.5&&uKind>1.5){ float n=fbm(p*3.+7.)*.8+.1*q.x; float e=k*1.25-.12; float m=smoothstep(e-.015,e+.015,n); c=mix(a,b,m)+EM*smoothstep(.07,0.,abs(n-e))*2.2*sin(3.14159*k); }
      else if(uKind<3.5&&uKind>2.5){ float bars=floor(q.x*28.); float d=fract(sin(bars*127.1)*43758.5453)*.45; float m=smoothstep(d,d+.55,k); float yy=q.y+m*m*1.15; c=yy>1.?a:texture2D(tB,vec2(q.x,yy)).rgb; c+=EM*smoothstep(.03,0.,abs(yy-1.))*.9*step(.001,m); }
+     else if(uKind>4.5){ float e=k, v=sin(3.14159*k)*.05; vec3 o=vec3(0.),n=vec3(0.); for(int i=0;i<8;i++){ float j=(float(i)+hash(gl_FragCoord.xy+float(i)))/8.-.5; float y=q.y+j*v; o+=texture2D(tB,vec2(q.x,clamp(y-e,0.,1.))).rgb; n+=texture2D(tA,vec2(q.x,clamp(y-e+1.,0.,1.))).rgb; } float wv=(fbm(vec2(q.x*5.,uT*.8))-.5)*.10; float m=smoothstep(e-.09,e+.09,q.y+wv); c=mix(n,o,m)/8.; float bd=exp(-pow((q.y+wv-e)*13.,2.)); c+=(c+.04)*bd*(.4+1.2*noise(vec2(q.x*40.,q.y*40.-uT*9.)))*sin(3.14159*k); }
      else if(uKind>3.5){ vec2 qb=(q-.5)/(1.+k*k*7.)+.5; float z=1.+(1.-k)*(1.-k)*2.5; vec2 qa=(q-.5)*z+.5; vec3 bb=texture2D(tB,qb).rgb; vec3 aa=texture2D(tA,clamp(qa,0.,1.)).rgb*step(abs(qa.x-.5),.5)*step(abs(qa.y-.5),.5); float m=smoothstep(.35,.65,k); c=mix(bb,aa,m)+mix(EM,vec3(.95,.93,.89),.3)*exp(-pow((k-.5)*5.5,2.))*.7; }
      else c=mix(b,a,smoothstep(0.,1.,k)); }
     c*=1.-.30*dot(p,p); c+=(hash(gl_FragCoord.xy+fract(uT)*91.7)-.5)*.03; gl_FragColor=vec4(c,1.); }`,{tA:{value:null},tB:{value:null},uK:{value:1},uKind:{value:0},uT:{value:0},uRes:{value:new THREE.Vector2()},EM:{value:new THREE.Color(THEME.accent)}}); }
 const pass=(mat,target)=>{ fsMesh.material=mat; R.setRenderTarget(target); R.render(fsScene,fsCam); };
 
-{ const hex=n=>'#'+n.toString(16).padStart(6,'0'), rs=document.documentElement.style; rs.setProperty('--ink',hex(THEME.ink)); rs.setProperty('--paper',hex(THEME.paper)); rs.setProperty('--ember',hex(THEME.accent)); rs.setProperty('--ice',hex(THEME.accent2)); }
+{ const hex=n=>'#'+n.toString(16).padStart(6,'0'), rs=document.documentElement.style; rs.setProperty('--ink',hex(THEME.ink)); rs.setProperty('--paper',hex(THEME.paper)); rs.setProperty('--ember',hex(THEME.accent)); if(THEME.soft) rs.setProperty('--soft',hex(THEME.soft)); rs.setProperty('--ice',hex(THEME.accent2));
+  const fam=[THEME.display,THEME.body,THEME.mono].filter(Boolean); if(THEME.display){ rs.setProperty('--serif',JSON.stringify(THEME.display)+',Georgia,serif'); rs.setProperty('--dw',THEME.weight||400); } if(THEME.body) rs.setProperty('--sans',JSON.stringify(THEME.body)+',system-ui,sans-serif'); if(THEME.mono) rs.setProperty('--mono',JSON.stringify(THEME.mono)+',ui-monospace,monospace');
+  if(fam.length){ const l=document.createElement('link'); l.rel='stylesheet'; l.href='https://fonts.googleapis.com/css2?'+fam.map(f=>'family='+f.replace(/ /g,'+')+(f===THEME.display&&THEME.weight?':wght@'+THEME.weight:f===THEME.body?':wght@400;500;600':'')).join('&')+'&display=swap'; document.head.appendChild(l); l.onload=()=>{ SC.forEach(s=>s.rt&&s.rt.scene.traverse(o=>o.userData.redraw&&o.userData.redraw())); }; } }
 /* ---------- stage and text ---------- */
 let vw=1,vh=1,ss=1,ox=0,oy=0,narrow=false;
 function layout(){ vw=innerWidth; vh=innerHeight; narrow=vw/vh<1.25; const SW=narrow?1100:1920; ss=narrow?vw/SW:Math.min(vw/1920,vh/1080); const SH=narrow?vh/ss:1080;
@@ -43,23 +49,52 @@ function layout(){ vw=innerWidth; vh=innerHeight; narrow=vw/vh<1.25; const SW=na
   document.body.classList.toggle('narrow',narrow); FIT=Math.max(1,(16/9)/(vw/vh));
   if(!SHOT) q=Math.min(q,Math.min(window.devicePixelRatio||1,Math.sqrt(2.6e6/(vw*vh)))); resize(); }
 function resize(){ W=Math.max(2,Math.floor(vw*q)); H=Math.max(2,Math.floor(vh*q)); if(!R) return; R.setSize(W,H,false); rtS.setSize(W,H); rtA.setSize(W,H); rtB.setSize(W,H);
-  const hw=Math.max(2,W>>1), hh=Math.max(2,H>>1), qw=Math.max(2,W>>2), qh=Math.max(2,H>>2); rtR.setSize(hw,hh); rtH1.setSize(hw,hh); rtH2.setSize(hw,hh); rtQ1.setSize(qw,qh); rtQ2.setSize(qw,qh); }
+  const hw=Math.max(2,W>>1), hh=Math.max(2,H>>1), qw=Math.max(2,W>>2), qh=Math.max(2,H>>2); rtR.setSize(hw,hh); rtH1.setSize(hw,hh); rtH2.setSize(hw,hh); rtQ1.setSize(qw,qh); rtQ2.setSize(qw,qh); rtG.setSize(qw,qh); }
 
-const secs=SC.map(sc=>{ const el=document.createElement('section'); el.className='sc'+(sc.light?' light':'')+(sc.scrim?' scrim':'')+(sc.scrimL?' scrimL':'')+(sc.scrimS?' scrimS':''); el.hidden=true; el.setAttribute('aria-label',sc.title);
+const secs=SC.map(sc=>{ const el=document.createElement('section'); el.className='sc'+(sc.light?' light':'')+(sc.scrim?' scrim':'')+(sc.scrimL?' scrimL':'')+(sc.scrimS?' scrimS':'')+(sc.foot?' foot':''); el.hidden=true; el.setAttribute('aria-label',sc.title);
   sc.zel=(sc.layers||[]).map(Lr=>{ const z=document.createElement('div'); z.className='z '+Lr.z; if(Lr.s) z.style.cssText=Lr.s; z.innerHTML=Lr.h; [...z.children].forEach((c,j)=>c.style.setProperty('--i',j)); el.appendChild(z); return z; });
   sc.tel=(sc.tags||[]).map(T=>{ const t=document.createElement('div'); t.className='tag '+(T.c||''); t.innerHTML='<div>'+T.h+'</div>'; el.appendChild(t); return t; });
   stage.appendChild(el); return el; });
 
+/* ---------- dressing: after a scene is built, light it from its own sky, give it shadows, and add swim, detail and water to its materials ---------- */
+const TSW={value:0};
+function patch(m,env){ const sw=m.userData.swim, dt=m.userData.detail, wa=env&&env.water&&m.isMeshStandardMaterial; if(!sw&&!dt&&!wa) return; if(m.userData.patched) return; m.userData.patched=true;
+  const key=(sw?'s'+sw.axis:'')+(dt?'d':'')+(wa?'w':''); m.customProgramCacheKey=()=>key; m.onBeforeCompile=s=>{ s.uniforms.uTsw=TSW; if(sw){ s.uniforms.uSw={value:new THREE.Vector4(sw.amp,sw.wave,sw.speed,sw.len)}; } if(dt) s.uniforms.uDt={value:new THREE.Vector2(dt[0],dt[1])}; if(wa) Object.assign(s.uniforms,env.W);
+   s.vertexShader='varying vec3 vCW; uniform float uTsw;'+(sw?'uniform vec4 uSw;':'')+'\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n'+(sw?`{ float ph=0.; 
+#ifdef USE_INSTANCING
+ ph=instanceMatrix[3].x*1.7+instanceMatrix[3].z*2.3;
+#endif
+ float sk=clamp((uSw.w*.32-transformed.x)/uSw.w,0.,1.); sk=.06+sk*sk; transformed.${sw.axis}+=sin(transformed.x*uSw.y+uTsw*uSw.z+ph)*uSw.x*sk; }`:'')).replace('#include <project_vertex>',`#include <project_vertex>
+ { vec4 wq=vec4(transformed,1.);
+#ifdef USE_INSTANCING
+ wq=instanceMatrix*wq;
+#endif
+ vCW=(modelMatrix*wq).xyz; }`);
+   let f=s.fragmentShader; f=f.replace('#include <common>','#include <common>\n varying vec3 vCW; uniform float uTsw;\n'+NZ+(wa?WATER_GL:'')+(dt?'uniform vec2 uDt; float dh(vec3 p){ vec2 q=vec2(p.x+p.y*.55,p.z-p.y*.45); return fbm(q)*.7+noise(q*5.1)*.3; }':''));
+   if(dt) f=f.replace('#include <color_fragment>','#include <color_fragment>\n float dfar=exp(-length(vCW-cameraPosition)*.0016/max(1./uDt.y*.08,.05)); float d0=dh(vCW*uDt.y); diffuseColor.rgb*=1.+(d0-.48)*.95*uDt.x*(.35+.65*dfar);').replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n { float e=.22; vec3 q=vCW*uDt.y; vec3 g=vec3(dh(q+vec3(e,0.,0.))-d0,0.,dh(q+vec3(0.,0.,e))-d0)/e; normal=normalize(normal-(viewMatrix*vec4(g,0.)).xyz*.55*uDt.x*dfar); }');
+   if(wa) f=f.replace('#include <fog_fragment>',`{ vec3 wv=vCW-cameraPosition; float wd=length(wv); vec3 wn=inverseTransformDirection(normalize(vNormal)*(gl_FrontFacing?1.:-1.),viewMatrix); if(uWP.z>.001){ float cu=caust(vCW.xz*.34+uWSun.xz*vCW.y*.2,uWT)*max(wn.y*.8+.2,0.); gl_FragColor.rgb+=diffuseColor.rgb*uWTop*cu*uWP.z*1.5; }
+     gl_FragColor.rgb*=exp(-wd*uWP.y*vec3(1.,.28,.1)); gl_FragColor.rgb=mix(waterCol(wv/max(wd,1e-4)),gl_FragColor.rgb,exp(-pow(wd*uWP.x,1.35))); }`);
+   s.fragmentShader=f; }; m.needsUpdate=true; }
+function dress(sc,scene,env){ if(!R) return; const mats=new Set(); scene.traverse(o=>{ if(!o.isMesh) return; const ms=Array.isArray(o.material)?o.material:[o.material]; ms.forEach(m=>{ mats.add(m); if(m.isMeshStandardMaterial&&!m.transparent&&!o.userData.far&&sc.shadows!==false){ o.castShadow=o.userData.cast!==false; o.receiveShadow=true; } }); });
+  if(env&&env.ibl&&pmrem&&sc.ibl!==0){ try{ const s=new THREE.Scene(), d=new THREE.Mesh(new THREE.SphereGeometry(1,32,16),env.ibl()); d.frustumCulled=false; s.add(d); scene.environment=pmrem.fromScene(s,0,.1,10).texture; }catch(e){ fail('sky light: '+e.message); } }
+  mats.forEach(m=>{ if(m.isMeshStandardMaterial&&m.envMapIntensity===1) m.envMapIntensity=sc.ibl===undefined?(env&&env.water?.6:Math.max(.6,1.9-1.2*((env&&env.P&&env.P.amb)||0))):sc.ibl; patch(m,env); });
+  if(env&&env.dl&&sc.shadows!==false){ const l=env.dl; l.castShadow=true; l.shadow.mapSize.set(2048,2048); l.shadow.bias=-.0004; l.shadow.radius=2.2; scene.add(l.target); } }
+function shadowFit(sc,env,cam,look){ const l=env.dl; if(!l||!l.castShadow) return; const d=cam.position.distanceTo(look), e=Math.max(14,Math.min(150,d*.95)), S=env.U.uSun.value; _v.set(S.x,Math.max(S.y,.1),S.z).normalize(); const c=l.shadow.camera; c.left=c.bottom=-e; c.right=c.top=e; c.near=.5; c.far=e*5; c.updateProjectionMatrix(); l.shadow.normalBias=e*.0022; l.target.position.copy(look); l.position.copy(look).addScaledVector(_v,e*2.5); l.target.updateMatrixWorld(); R.shadowMap.needsUpdate=true; }
 /* ---------- worlds ---------- */
 function world(sc){ if(sc.rt!==undefined) return sc.rt; try{ const scene=new THREE.Scene(); scene.background=L(sc.bg===undefined?INK:sc.bg);
     if(sc.fog&&sc.fog[1]) scene.fog=new THREE.FogExp2(L(sc.fog[0]),sc.fog[1]); if(sc.fogLin) scene.fog=new THREE.Fog(L(sc.fogLin[0]),sc.fogLin[1],sc.fogLin[2]);
-    const camera=new THREE.PerspectiveCamera(40,1,.1,sc.far||2500); const api=sc.build({scene,camera})||{}; sc.rt={scene,camera,update:api.update,env:api.env}; }
+    const camera=new THREE.PerspectiveCamera(40,1,sc.near||.3,sc.far||2500); const api=sc.build({scene,camera})||{}; dress(sc,scene,api.env); sc.rt={scene,camera,update:api.update,env:api.env}; }
   catch(e){ fail('scene '+sc.id+': '+e.message); sc.rt=null; } return sc.rt; }
-const _a=new THREE.Vector3(), _b=new THREE.Vector3(), _v=new THREE.Vector3();
+const _a=new THREE.Vector3(), _b=new THREE.Vector3(), _v=new THREE.Vector3(), _o=new THREE.Vector3(), _w=new THREE.Vector3(), _r=new THREE.Vector3(), _pl=new THREE.Vector3(); let roll=0, ptx=0, pty=0, psx=0, psy=0;
 function aim(sc,w,s){ const c=sc.cams, cam=w.camera; _a.fromArray(c[0].p); _b.fromArray(c[0].l); let f=c[0].f;
-  for(let i=0;i<sc.beats.length&&c[i+1];i++){ const k=s.P[i]; _a.lerp(_v.fromArray(c[i+1].p),k); _b.lerp(_v.fromArray(c[i+1].l),k); f=f+(c[i+1].f-f)*k; }
+  for(let i=0;i<sc.beats.length&&c[i+1];i++){ const k=s.P[i]; if(k<=0) continue;
+    /* moves swing round the look point instead of cutting straight through: direction and distance blend separately */
+    _o.subVectors(_a,_b); _w.fromArray(c[i+1].p).sub(_v.fromArray(c[i+1].l)); const la=_o.length(), lb=_w.length(), dot=la&&lb?_o.dot(_w)/(la*lb):-1; _b.lerp(_v,k); f=f+(c[i+1].f-f)*k;
+    if(sc.arc===false||dot<-.6) _a.lerp(_v.fromArray(c[i+1].p),k); else { const th=Math.acos(Math.min(1,dot)), sn=Math.sin(th); if(sn<1e-3) _o.divideScalar(la).lerp(_w.divideScalar(lb),k).normalize(); else _o.multiplyScalar(Math.sin((1-k)*th)/sn/la).addScaledVector(_w,Math.sin(k*th)/sn/lb).normalize(); _a.copy(_b).addScaledVector(_o,la+(lb-la)*k); } }
   const d=(sc.drift||0)*(RM?0:1), t=s.T; _a.x+=Math.sin(t*.21)*d*1.4; _a.y+=Math.sin(t*.17+1.3)*d; _a.z+=Math.cos(t*.13)*d*1.2;
-  cam.position.copy(_a); cam.lookAt(_b); cam.aspect=vw/vh; cam.fov=2*Math.atan(Math.tan(f*Math.PI/360)*FIT)*180/Math.PI; cam.filmOffset=narrow?0:-(sc.shift||0)*cam.getFilmWidth(); cam.updateProjectionMatrix(); cam.updateMatrixWorld(); }
+  if(!RM&&!SHOT){ const D=_a.distanceTo(_b)*(sc.parallax===undefined?.028:sc.parallax); _r.subVectors(_b,_a).cross(_v.set(0,1,0)).normalize(); _a.addScaledVector(_r,psx*D); _a.y+=-psy*D*.6; }
+  cam.position.copy(_a); if(!RM&&!SHOT){ _r.subVectors(_b,_a).cross(_v.set(0,1,0)).normalize(); const vx=s.pv?_v.subVectors(_a,_pl).dot(_r)/Math.max(1,_a.distanceTo(_b)):0; s.pv=1; _pl.copy(_a); roll+=(Math.max(-.035,Math.min(.035,vx*2.4))-roll)*.05; cam.up.set(0,1,0).addScaledVector(_r,roll).normalize(); } else cam.up.set(0,1,0);
+  cam.lookAt(_b); cam.aspect=vw/vh; cam.fov=2*Math.atan(Math.tan(f*Math.PI/360)*FIT)*180/Math.PI; cam.filmOffset=narrow?0:-(sc.shift||0)*cam.getFilmWidth(); cam.updateProjectionMatrix(); cam.updateMatrixWorld(); }
 
 /* ---------- state ---------- */
 let cur=-1, st=null, tr=null, clock=0, last=0, token=0;
@@ -71,7 +106,7 @@ function apply(){ const sc=SC[cur]; if(!sc) return; const bi=st.bi;
   $('pips').innerHTML=sc.beats.map((b,i)=>'<i'+(i<=bi?' class="on"':'')+'></i>').join('');
   $('hud').classList.toggle('light',!!sc.light);
   const done=SC.slice(0,cur).reduce((n,s)=>n+s.beats.length,0)+bi+1, all=SC.reduce((n,s)=>n+s.beats.length,0);
-  $('bar').style.width=(done/all*100)+'%'; $('note').textContent=sc.beats[bi].note||'';
+  $('bar').style.width=(done/all*100)+'%'; $('note').textContent=sc.beats[bi].note||''; $('nxt').textContent=bi<sc.beats.length-1?'Next click: step '+(bi+2)+' of '+sc.beats.length:SC[cur+1]?'Next: '+SC[cur+1].title:'Last scene';
   [...$('over').children].forEach((b,i)=>b.setAttribute('aria-current',i===cur)); }
 function clear(i){ const sc=SC[i]; if(!sc) return; sc.zel.forEach(z=>[...z.children].forEach(c=>c.classList.remove('on'))); sc.tel.forEach(t=>t.classList.remove('on')); }
 function go(i,back,instant){ if(i<0||i>=SC.length||i===cur) return; const old=cur, my=++token;
@@ -84,28 +119,37 @@ function go(i,back,instant){ if(i<0||i>=SC.length||i===cur) return; const old=cu
 function next(){ const sc=SC[cur]; if(st.bi<sc.beats.length-1){ st.bi++; apply(); } else go(cur+1); }
 function prev(){ if(st.bi>0){ st.bi--; apply(); } else go(cur-1,true); }
 function positionTags(sc,w){ (sc.tags||[]).forEach((T,i)=>{ const el=sc.tel[i]; if(!w){ return; } _v.fromArray(T.at(st)).project(w.camera); const vis=_v.z<1;
-    el.style.left=((( _v.x*.5+.5)*vw-ox)/ss)+'px'; el.style.top=(((-_v.y*.5+.5)*vh-oy)/ss)+'px'; el.style.visibility=vis?'':'hidden'; }); }
+    let tx=((_v.x*.5+.5)*vw-ox)/ss; if(narrow){ const dv=el.firstChild, w=dv._w||(dv._w=dv.offsetWidth), c=T.c==='l'?0:T.c==='r'?1:.5; tx=Math.max(24+w*c,Math.min(1076-w*(1-c),tx)); } el.style.left=tx+'px'; el.style.top=(((-_v.y*.5+.5)*vh-oy)/ss)+'px'; el.style.visibility=vis?'':'hidden'; }); }
 
 /* ---------- loop ---------- */
 let ema=.016, slow=0;
-function frame(now){ const dt=Math.min(.1,(now-last)/1000||0); last=now; if(!SHOT) clock+=dt; const sc=SC[cur];
+function frame(now){ psx+=(ptx-psx)*.04; psy+=(pty-psy)*.04; const dt=Math.min(.1,(now-last)/1000||0); last=now; if(!SHOT) clock+=dt; const sc=SC[cur];
   st.T=clock-st.t0; for(let i=0;i<4;i++){ const b=sc.beats[i]; if(!SHOT){ if(b&&i<=st.bi) st.raw[i]=Math.min(1,st.raw[i]+dt/(RM?.05:b.dur||1.6)); else st.raw[i]=Math.max(0,st.raw[i]-dt*2.5); } st.P[i]=ease(st.raw[i]); }
+  TSW.value=st.T; meter(sc); if(auto&&!SHOT&&(auto-=dt)<=0){ if(cur===SC.length-1&&st.bi===sc.beats.length-1) setAuto(false); else { next(); setAuto(true); } }
   if(R){ const w=world(sc);
     if(w){ aim(sc,w,st); if(w.update) w.update(st,SHOT?.016:dt); positionTags(sc,w);
-      if(w.env){ const E=w.env, cam=w.camera; E.tick(st.T); if(E.ocean){ const lv=E.level; rc.fov=cam.fov; rc.aspect=cam.aspect; rc.near=cam.near; rc.far=cam.far; rc.filmOffset=cam.filmOffset; rc.updateProjectionMatrix();
-        rc.position.set(cam.position.x,2*lv-cam.position.y,cam.position.z); rc.up.set(0,1,0); rc.lookAt(_b.x,2*lv-_b.y,_b.z); rc.updateMatrixWorld();
+      if(w.env){ const E=w.env, cam=w.camera; E.tick(st.T); shadowFit(sc,E,cam,_b); if(E.ocean){ const lv=E.level; rc.fov=cam.fov; rc.aspect=cam.aspect; rc.near=cam.near; rc.far=cam.far; rc.filmOffset=cam.filmOffset; rc.updateProjectionMatrix();
+        rc.position.set(cam.position.x,2*lv-cam.position.y,cam.position.z); rc.up.set(-cam.up.x,cam.up.y,-cam.up.z); rc.lookAt(_b.x,2*lv-_b.y,_b.z); rc.updateMatrixWorld();
         E.ocean.visible=false; R.setRenderTarget(rtR); R.render(w.scene,rc); E.ocean.visible=true; E.OU.tRefl.value=rtR.texture; E.OU.uRes.value.set(W,H); } }
       R.setRenderTarget(rtS); R.render(w.scene,w.camera);
       mBright.uniforms.t.value=rtS.texture; pass(mBright,rtH1);
       mBlur.uniforms.t.value=rtH1.texture; mBlur.uniforms.d.value.set(1/rtH1.width,0); pass(mBlur,rtH2); mBlur.uniforms.t.value=rtH2.texture; mBlur.uniforms.d.value.set(0,1/rtH1.height); pass(mBlur,rtH1);
       mBlur.uniforms.t.value=rtH1.texture; mBlur.uniforms.d.value.set(1.6/rtQ1.width,0); pass(mBlur,rtQ2); mBlur.uniforms.t.value=rtQ2.texture; mBlur.uniforms.d.value.set(0,1.6/rtQ1.height); pass(mBlur,rtQ1);
       mBlur.uniforms.t.value=rtQ1.texture; mBlur.uniforms.d.value.set(3/rtQ1.width,0); pass(mBlur,rtQ2); mBlur.uniforms.t.value=rtQ2.texture; mBlur.uniforms.d.value.set(0,3/rtQ1.height); pass(mBlur,rtQ1);
+      let gk=0; if(w.env&&!w.env.P.ecl&&sc.rays!==0){ const S=w.env.U.uSun.value; _v.copy(w.camera.position).addScaledVector(S,900).project(w.camera); const off=Math.max(Math.abs(_v.x),Math.abs(_v.y)); w.camera.getWorldDirection(_w); if(_w.dot(S)>0&&off<1.5){ gk=(sc.rays===undefined?.55:sc.rays)*Math.min(1,(1.5-off)*2); mRays.uniforms.t.value=rtH1.texture; mRays.uniforms.S.value.set(_v.x*.5+.5,_v.y*.5+.5); mRays.uniforms.k.value=1; mRays.uniforms.asp.value=W/H; pass(mRays,rtG); } }
+      mComp.uniforms.g.value=rtG.texture; mComp.uniforms.gk.value=gk;
       mComp.uniforms.t.value=rtS.texture; mComp.uniforms.b1.value=rtH1.texture; mComp.uniforms.b2.value=rtQ1.texture; mComp.uniforms.s.value=sc.bloom===undefined?1:sc.bloom; mComp.uniforms.ex.value=sc.exp||1; pass(mComp,rtA); }
     if(tr){ tr.k+=dt/tr.dur; if(tr.k>=1) tr=null; }
     const u=mFinal.uniforms; u.tA.value=rtA.texture; u.tB.value=rtB.texture; u.uK.value=tr?ease(tr.k):1; u.uKind.value=tr?tr.kind:0; u.uT.value=clock; u.uRes.value.set(W,H); pass(mFinal,null);
     if(!SHOT){ ema+=(dt-ema)*.05; if(ema>.036&&q>.45){ if(++slow>50){ q*=.8; slow=0; ema=.02; resize(); } } else slow=0; } }
   requestAnimationFrame(frame); }
 
+/* ---------- meter: a ruler down the right edge whose number follows the camera ---------- */
+let mv=null, mEl=null; if(METER.max){ mEl=document.createElement('div'); mEl.id='meter'; mEl.innerHTML='<b></b>'+Array.from({length:12},(_,i)=>'<i style="top:'+(i/11*100)+'%"></i>').join('')+'<u><s></s><span></span></u>'; mEl.firstChild.textContent=METER.label; stage.appendChild(mEl); }
+function meter(sc){ if(!mEl) return; const m=sc.meter; mEl.classList.toggle('off',!m); if(!m) return; let v=m[0]; for(let i=0;i<sc.beats.length&&m[i+1]!==undefined;i++) v+=(m[i+1]-v)*st.P[i]; mv=mv===null||SHOT?v:mv+(v-mv)*.08; if(Math.abs(mv-v)<.5) mv=v; const k=Math.max(0,Math.min(1,mv/METER.max)); mEl.lastChild.style.top=(METER.down?k:1-k)*100+'%'; mEl.querySelector('span').textContent=Math.round(mv).toLocaleString('en-US')+' '+METER.unit; }
+/* ---------- autoplay: A plays the talk by itself, timed from the length of each note ---------- */
+let auto=0; const setAuto=on=>{ const b=SC[cur]&&SC[cur].beats[st.bi]; auto=on&&b?Math.max((b.dur||1.6)+1.5,(b.note||'').split(/\s+/).length/2.5+1.2):0; document.body.classList.toggle('auto',!!auto); };
+addEventListener('pointermove',e=>{ if(e.pointerType==='touch') return; ptx=e.clientX/innerWidth*2-1; pty=e.clientY/innerHeight*2-1; });
 /* ---------- controls ---------- */
 const panels={notes:$('notes'),over:$('over'),help:$('help')};
 const toggle=k=>{ for(const n in panels) panels[n].hidden=n===k?!panels[n].hidden:(n==='notes'?panels[n].hidden:true); };
@@ -115,10 +159,10 @@ $('bPrev').onclick=prev; $('bNext').onclick=next; $('bNotes').onclick=()=>toggle
 addEventListener('keydown',e=>{ if(e.metaKey||e.ctrlKey||e.altKey) return; const k=e.key;
   if(k==='Escape'){ panels.over.hidden=true; panels.help.hidden=true; return; }
   if(e.target&&e.target.tagName==='BUTTON'&&(k===' '||k==='Enter')) return;
-  if(k==='ArrowRight'||k===' '||k==='PageDown'||k==='Enter'){ e.preventDefault(); next(); }
+  if(k==='ArrowRight'||k===' '||k==='PageDown'||k==='Enter'){ e.preventDefault(); setAuto(false); next(); }
   else if(k==='ArrowLeft'||k==='PageUp'||k==='Backspace'){ e.preventDefault(); prev(); }
   else if(k==='Home') go(0,false); else if(k==='End') go(SC.length-1,false);
-  else if(k==='n'||k==='N') toggle('notes'); else if(k==='o'||k==='O') toggle('over'); else if(k==='f'||k==='F') full(); else if(k==='?'||k==='h') toggle('help'); });
+  else if(k==='a'||k==='A') setAuto(!auto); else if(k==='n'||k==='N') toggle('notes'); else if(k==='o'||k==='O') toggle('over'); else if(k==='f'||k==='F') full(); else if(k==='?'||k==='h') toggle('help'); });
 let down=null;
 cv.addEventListener('pointerdown',e=>{ down=[e.clientX,e.clientY]; });
 cv.addEventListener('pointerup',e=>{ if(!down) return; const dx=e.clientX-down[0], dy=e.clientY-down[1]; down=null;
@@ -135,5 +179,6 @@ if(SHOT){ const [id,b,t,fr]=SHOT.indexOf(':')>=0?SHOT.split(':'):SHOT.split('.')
   go(first,false,2); st.bi=Math.min(+b||0,SC[first].beats.length-1); st.raw=st.raw.map((v,i)=>i<=st.bi?1:0); if(fr!==undefined) st.raw[st.bi]=Math.max(0,Math.min(1,+fr)); st.t0=0; apply(); }
 else go(first,false,1);
 if(!R) fail('This browser has no WebGL, so the animated scenes are off. The text still works.');
+const T00=Date.now(); setInterval(()=>{ const t=Math.floor((Date.now()-T00)/1000); $('clk').textContent=Math.floor(t/60)+':'+String(t%60).padStart(2,'0'); },1000);
 requestAnimationFrame(t=>{ last=t; requestAnimationFrame(frame); });
 })();

@@ -1,6 +1,6 @@
 # The world library
 
-`assets/library/worlds.js` is included in every build. It holds fourteen ready-made worlds, and `assets/library/worlds2.js` (also included in every build) and `worlds3.js` hold twelve more each: thirty-eight in all. A world is the 3D half of a scene: camera poses, the `build` function, labels pinned to 3D points, and framing. You supply the other half: id, title, beats, text.
+`assets/library/worlds.js` is included in every build. It holds fourteen ready-made worlds, and `assets/library/worlds2.js` (also included in every build) and `worlds3.js` hold twelve more each, and `worlds4.js` holds six under water: forty-four in all. A world is the 3D half of a scene: camera poses, the `build` function, labels pinned to 3D points, and framing. You supply the other half: id, title, beats, text.
 
 See them all: `scripts/build.sh out/gallery.html "World gallery" assets/examples/gallery.js`, then open `out/gallery.local.html`. `assets/examples/gallery.js` is also the shortest example of using each one.
 
@@ -67,6 +67,12 @@ Give the scene as many beats as the world animates (the "beats" column). Fewer i
 | `galaxy` | Starts inside a field of stars and pulls back until the whole spiral is in view. Space scene, no ocean | 3 | 3: one caption per beat |
 | `hourglass` | A tall hourglass on a rock; a third of the sand falls per beat | 3 | 3: top, waist, bottom |
 | `chain` | A chain slung between two pillars. A load is hung from it, one link glows red, then it gives and both halves swing down | 3 | 2: the load, the weakest link |
+| `reef` | A sunlit coral reef with schools of fish, light shafts and a diver; then the edge where the reef falls away | 3 | 2: the diver, the drop-off |
+| `whale` | Open blue water: a tiny submarine, a sperm whale passing close, then its dive | 3 | 2: the submarine, the whale |
+| `glow` | The dark zone: jellies, a chain of lights, an anglerfish lit by its own lure, then the whole dark sparkling | 3 | 1: the anglerfish |
+| `vents` | Black smokers with real smoke, tube worms, crabs and a submarine's lamps | 3 | 2: the chimney, the animals |
+| `wreck` | The bow of an ocean liner on the sea floor, found by a submarine's lamps, then seen from above the deck | 3 | 1: the bow |
+| `survey` | A landscape of exactly 100,000 points. A share lights up (`mapped:.287`), then one single point flares. For "how much of this do we know" with true counts | 3 | 3: lit, unlit, the one point |
 
 Layout notes: most worlds put the subject right of centre and expect text in `tl` and `bl`. `monoliths`, `blocks`, `ribbons` and `pier` fill the width, so keep text to the top-left. `city`, `gyro` and several others already set a scrim. `gates` is centred (no `shift`), so keep its text to the top-left. The worlds in `worlds2.js` and `worlds3.js` share small helpers under `W2` (a rock plinth, far islands, a segment placer); copy the ones you need along with a world.
 

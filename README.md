@@ -6,7 +6,17 @@ Turns any topic into a cinematic 3D talk: every slide is a live world with a fly
 
 **[See a live talk built with it: The Intelligence Explosion](https://claude.ai/artifact/J4SyaHXBnjDKvprNXqGWYJ)** (14 scenes; right arrow or click to advance, `N` for speaker notes).
 
-Scenecraft is a skill for [Claude Code](https://claude.com/claude-code). It gives Claude a tested 3D engine, an environment kit and a library of thirty-eight ready-made worlds, so its effort goes into your story instead of the plumbing. You can also use it by hand.
+Scenecraft is a skill for [Claude Code](https://claude.com/claude-code). It gives Claude a tested 3D engine, an environment kit and a library of forty-four ready-made worlds, so its effort goes into your story instead of the plumbing. You can also use it by hand.
+
+## See what it makes
+
+![Down: a ten-scene dive from the surface to the bottom of the Mariana Trench](docs/down.jpg)
+
+**Down** is the showcase talk: ten scenes from the sea surface to the bottom of the Mariana Trench. Build it yourself:
+
+```sh
+scripts/build.sh out/down.html "Down" assets/examples/down.js && open out/down.html
+```
 
 ## What it can do
 
@@ -25,12 +35,15 @@ Built in:
 
 - An ocean with waves, sun glitter and true reflections of everything standing in it
 - Islands, sea stacks, a lighthouse, birds, clouds, stars and a moon
-- Bloom, tone mapping, film grain and five scene transitions
+- Light and reflections from each scene's own sky, soft shadows, sun rays
+- Under water: caustics, light shafts, drifting particles, colours that fade with depth
+- 3D lettering, a meter that counts along your story, camera moves that swing round the subject, a view that leans with the mouse
+- Bloom, tone mapping, film grain and six scene transitions
 - Text and labels pinned to 3D points, which follow the camera
 - Speaker notes, an overview, full screen, keyboard and swipe controls
 - Phone layout, reduced-motion support, and automatic resolution scaling on slow GPUs
 
-## Thirty-eight ready-made worlds
+## Forty-four ready-made worlds
 
 ![Twelve of the library worlds](docs/gallery.jpg)
 
@@ -43,6 +56,8 @@ Built in:
 ![Twelve more: windfarm, balloons, maze, northern, tempest, crystals, podium, funnel, voyage, galaxy, hourglass, chain](docs/gallery3.jpg)
 
 `windfarm` · `balloons` · `maze` · `northern` · `tempest` · `crystals` · `podium` · `funnel` · `voyage` · `galaxy` · `hourglass` · `chain`
+
+Under water: `reef` · `whale` · `glow` · `vents` · `wreck` · `survey`
 
 Each is one line to use, and you can add your own. See [references/worlds.md](references/worlds.md).
 
@@ -62,7 +77,7 @@ Claude writes the story as click-through steps, picks or builds a world for each
 
 **3. Present it**
 
-Open the file in a browser. Right arrow or click advances, left arrow goes back, `N` shows speaker notes, `O` the overview, `F` full screen, `?` the key list.
+Open the file in a browser. Right arrow or click advances, left arrow goes back, `N` shows speaker notes, `A` plays the talk by itself, `O` the overview, `F` full screen, `?` the key list.
 
 ### Start from a slideshow you already have
 
@@ -132,8 +147,8 @@ To share a world you built, give it the library shape (`WORLDS.name = (options) 
 |---|---|
 | `SKILL.md` | The instructions Claude follows: story first, one visual idea per scene, build, look at every scene, publish |
 | `assets/engine/` | The engine and the environment kit (ocean, skies, islands, birds) |
-| `assets/library/worlds.js`, `worlds2.js`, `worlds3.js` | The thirty-eight ready-made worlds |
-| `assets/examples/` | `starter-any-topic.js` (a blank four-scene talk), `gallery.js` (every world), `example-scenes.js` (three finished scenes) |
+| `assets/library/worlds.js` to `worlds4.js` | The forty-four ready-made worlds |
+| `assets/examples/` | `starter-any-topic.js` (a blank four-scene talk), `gallery.js` (every world), `down.js` (the showcase talk), `example-scenes.js` (three finished scenes) |
 | `scripts/build.sh` | Assembles one HTML file from the engine and your scene files |
 | `scripts/slides_in.py` | Reads an existing slideshow and writes an outline and a first-draft scene file |
 | `scripts/shot.sh`, `sheet.sh`, `gif.sh` | Render a still of any scene, tile four stills, or render a scene in motion as a GIF |

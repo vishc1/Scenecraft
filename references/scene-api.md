@@ -4,9 +4,9 @@ Contents: files and load order · theme · scene fields · beats and state · te
 
 ## Files and load order
 
-`build.sh` concatenates, inside one script tag: `kit.js`, `env.js`, the world library (`worlds.js`, `worlds2.js`, `worlds3.js`), then your scene files in the order given, then `engine.js` in a second tag. Everything shares one global scope. Scene order in the talk is the order of `SC.push` calls.
+`build.sh` concatenates, inside one script tag: `kit.js`, `env.js`, the world library (`worlds.js` to `worlds4.js`), then your scene files in the order given, then `engine.js` in a second tag. Everything shares one global scope. Scene order in the talk is the order of `SC.push` calls.
 
-Your scene files can define their own top-level `const` helpers. Names already taken: `SC, THEME, INK, PAPER, EMBER, ICE, L, hdr, V3, RNG, lerp, clamp01, NZ, K, setI, ext, SKYS, SKY_GL, WAVE_GL, jhash, jnoise, jfbm, WORLDS, finish, seaWorld`, and the scratch objects `_m _q _s _p _e _c`.
+Your scene files can define their own top-level `const` helpers. Names already taken: `SC, THEME, INK, PAPER, EMBER, ICE, L, hdr, V3, RNG, lerp, clamp01, NZ, K, setI, ext, SKYS, SKY_GL, WAVE_GL, jhash, jnoise, jfbm, W2, W4, TW4, WATER, METER, WORLDS, finish, seaWorld`, and the scratch objects `_m _q _s _p _e _c`.
 
 `ext(id, {...})` merges more fields into a scene already pushed. Useful for keeping text in one file and worlds in another.
 
@@ -26,7 +26,11 @@ Object.assign(THEME,{ink:0x06121a,paper:0xeef4f2,accent:0x35d0a5,accent2:0xffc85
 
 The engine copies these to the CSS variables at startup and uses `accent` for transition glows. The constants `INK PAPER EMBER ICE` were read before your override, so in your own scene code use `THEME.accent` etc. when you retheme. Sky presets have their own colours (see environment.md).
 
-Typefaces are set in `head.html` (`--serif`, `--sans`, `--mono`, loaded from Google Fonts). To change them, copy `assets/engine` to your scratch folder, edit, and point a copy of `build.sh` at it.
+Typefaces: `Object.assign(THEME,{display:'Barlow Condensed',weight:600,body:'Barlow',mono:'Barlow Semi Condensed'})`. Any Google font; the engine loads it, and headings, numbers and `K.text` use it. `soft:0x...` sets the colour of body text. Without these the talk uses Instrument Serif, Inter and JetBrains Mono.
+
+## The meter
+
+`Object.assign(METER,{max:10935,unit:'m',label:'Depth'})` draws a ruler down the right edge. Give each scene `meter:[v0,v1,...]`, one value per camera pose; the number counts between them. `down:false` puts zero at the bottom (altitude, money). Scenes without `meter` hide it. Keep the right 220px clear of labels in scenes that show it.
 
 ## Scene fields
 
@@ -34,7 +38,15 @@ Typefaces are set in `head.html` (`--serif`, `--sans`, `--mono`, loaded from Goo
 |---|---|
 | `id` | short unique name; used by the screenshot URL |
 | `title` | shown in the corner readout and the overview |
-| `kind` | transition INTO this scene: 0 fade, 1 iris, 2 burn-through, 3 falling bars, 4 zoom-through |
+| `kind` | transition INTO this scene: 0 fade, 1 iris, 2 burn-through, 3 falling bars, 4 zoom-through, 5 dive (the next scene rises from below with motion blur; for going down or into something) |
+| `meter` | values for the meter, one per camera pose |
+| `foot` | dark backing under the bottom-left text and lightly behind the heading; good over bright worlds |
+| `rays` | sun rays, default .55; 0 turns them off |
+| `ibl` | how strongly lit materials pick up light and reflections from the sky, 0 to about 2; the default follows the sky's brightness |
+| `shadows` | `false` turns off shadows from the sun |
+| `parallax` | how far the view leans with the mouse, default .028; 0 for none |
+| `arc` | `false` makes camera moves straight. By default they swing round the look point, so they never pass through the subject |
+| `near` | camera near plane, default .3 |
 | `beats` | array of `{dur, note}`; `dur` is seconds for that beat's animation; max 4 beats |
 | `layers` | text blocks (below) |
 | `tags` | labels pinned to 3D points (below) |
@@ -95,6 +107,21 @@ On screens narrower than 16:9 the engine widens the fov to keep the horizontal f
 
 Good moves: a slow push-in on a title; a track along a row; a crane up and back to reveal scale; swinging to the side to show a profile. One move per beat.
 
+## Light
+
+After `build` returns, the engine lights every `MeshStandardMaterial` from the scene's own sky or water, turns on soft shadows from its sun, and adds sun rays. A scene lit from behind still wants one `PointLight` or `DirectionalLight` near the camera so faces are not black. Metal and glass reflect the sky, so use them. `userData.cast=false` stops a mesh casting a shadow; `userData.far=true` leaves it out of shadows completely.
+
+## Modelling helpers
+
+- `K.loft(sections,{top,belly,square,paint})`: a smooth body along the x axis from cross-sections `[x, halfWidth, heightAbove, heightBelow, centreY]`. Animals, hulls, vehicles, bottles. `top` and `belly` colour it; `square:.35` makes the section boxier; `paint(colour,x,y,z)` adds markings. Use a material with `vertexColors:true` to see the colours.
+- `K.fin([[x,y],...],thickness)`: a thin plate from an outline: fins, wings, leaves, sails.
+- `K.merge([geo,[geo,0xhex],...])`: joins parts into one geometry with colours, so a whole animal can be instanced.
+- `K.swim(material,{amp,wave,speed,len,axis})`: the body bends as it moves. `'z'` for fish, `'y'` for whales.
+- `K.detail(material,strength,size)`: fine rock, sand or rust texture in the shader. Use it on anything large and plain.
+- `K.boulderGeo(seed,roughness)`: a natural rock. `K.seabed(size,{h,color,detail,grain})`: a ground whose height is your function `h(x,z)`.
+- `K.text('WORD',{size,color,side,depth,weight})`: 3D letters standing in the scene, lit, shadowed and reflected. Make one per character to move letters separately.
+- `W4`: finished models from the underwater worlds: `sub`, `whale`, `angler`, `diver`, `fishGeo`, `school`, `bubbles`.
+
 ## The K helpers
 
 - `K.env(scene, preset, opts)`: sky, ocean, lights, fog, sea stacks, birds. See environment.md.
@@ -134,10 +161,10 @@ A plane you turn to lie flat by remapping coordinates in the vertex shader will 
 
 ## Presenter controls (built in)
 
-Right arrow, space or click advances; left arrow goes back; N speaker notes; O overview; F full screen; ? help. Swipe on touch. The address hash `#s5` opens scene 5.
+Right arrow, space or click advances; left arrow goes back; N speaker notes with a clock and what comes next; A plays the talk by itself, timed from the length of each note; O overview; F full screen; ? help. Swipe on touch. The address hash `#s5` opens scene 5.
 
 ## The screenshot URL
 
-`page.local.html?shot=<id>.<beat>.<time>` jumps to that scene with all beats up to `<beat>` finished and the clock at `<time>` seconds (default 9), hides the controls, and prints any shader or build error on the page in red. `scripts/shot.sh` wraps this with headless Chromium on a software renderer, which is slow (10 to 30 seconds a shot) but needs no GPU. Run up to four in parallel with `&` and `wait`.
+`page.local.html?shot=<id>.<beat>.<time>` jumps to that scene with all beats up to `<beat>` finished and the clock at `<time>` seconds (default 9), hides the controls, and prints any shader or build error on the page in red. `scripts/shot.sh` wraps this with headless Chromium on a software renderer, or on the GPU on a Mac, where a still takes about a second. `SOFT=1` forces the software renderer (10 to 30 seconds a shot). Run them one after another on someone's own computer; in parallel only on a machine you know is idle.
 
 A second form, `?shot=<id>:<beat>:<time>:<fraction>`, uses colons so the time can be fractional, and freezes the current beat part-way (fraction 0 to 1). `scripts/gif.sh <page> <id> <beats> <out.gif>` uses it to render a whole scene in motion: every beat from start to finish while the clock runs. Use it to check camera moves and staged reveals, which stills cannot show.
