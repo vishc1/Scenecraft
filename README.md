@@ -2,7 +2,7 @@
 
 Turns any topic into a cinematic 3D talk: every slide is a live world with a flying camera, an animated ocean and sky, click-through steps and speaker notes, all in one HTML file.
 
-![Title scene: an eclipse over a night sea with a lighthouse](docs/title.gif)
+![The word DOWN stands in the sea, then sinks](docs/down-title.gif)
 
 **[See a live talk built with it: The Intelligence Explosion](https://claude.ai/artifact/J4SyaHXBnjDKvprNXqGWYJ)** (14 scenes; right arrow or click to advance, `N` for speaker notes).
 
@@ -10,7 +10,14 @@ Scenecraft is a skill for [Claude Code](https://claude.com/claude-code). It give
 
 ## See what it makes
 
-![Down: a ten-scene dive from the surface to the bottom of the Mariana Trench](docs/down.jpg)
+| | |
+|---|---|
+| ![A sperm whale swims into a submarine's lamps](docs/down-whale.gif) | ![An anglerfish lights up among jellyfish](docs/down-angler.gif) |
+| **Something huge goes past.** Animals are modelled and swim. | **Light that comes from the scene.** The lure lights the fish. |
+| ![A submarine's lamps find the bow of the Titanic](docs/down-wreck.gif) | ![Everest is lowered into the Mariana Trench](docs/down-everest.gif) |
+| **A place, not a picture.** Rust, rails and a beam through the dark. | **Scale you can check.** Everest and the trench are in the same units. |
+| ![A sea floor of 100,000 points lights up](docs/down-map.gif) | ![Nine scenes from Down](docs/down.jpg) |
+| **Numbers you can count.** 28,700 of 100,000 points light up for 28.7%. | **One story.** A submarine and a depth meter run through all ten scenes. |
 
 **Down** is the showcase talk: ten scenes from the sea surface to the bottom of the Mariana Trench. Build it yourself:
 
@@ -26,6 +33,8 @@ scripts/build.sh out/down.html "Down" assets/examples/down.js && open out/down.h
 | **Numbers become places.** Edit a list of values and the towers follow. Their light strips reflect in the water. | **Scale you can feel.** One becomes a hundred, then ten thousand, as the camera rises. |
 | ![A gyroscope spins faster on every click](docs/loop.gif) | ![A staircase out of the sea, then ghost steps ahead](docs/stairs.gif) |
 | **Mechanisms that move.** Each click changes the world, not only the text. | **Camera moves per click.** The camera flies to a new position on every step. |
+
+![An eclipse over a night sea with a lighthouse](docs/title.gif)
 
 ![The sun rises over the bay](docs/sunrise.gif)
 
