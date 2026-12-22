@@ -112,7 +112,7 @@ K.env=(scene,name,o)=>{ o=o||{}; const P=Object.assign({},SKYS[name],o), sun=V3(
   /* run through several skies in order: k goes 0 .. names.length-1 */
   env.seq=(names,k)=>{ const i=Math.min(names.length-2,Math.max(0,Math.floor(k))), A=SKYS[names[i]]; if(env._sq!==i){ env._sq=i; Object.assign(P,{aur:0},A); sun0.copy(V3(...A.sun)).normalize(); } env.blend(names[i+1],clamp01(k-i),SKYS[names[i+1]].sun); };
   env.blend=(to,k,sunTo)=>{ const B=SKYS[to]; U.uZen.value.copy(L(P.zen)).lerp(L(B.zen),k); U.uHor.value.copy(L(P.hor)).lerp(L(B.hor),k); U.uSunC.value.copy(L(P.sunC)).lerp(L(B.sunC),k); U.uCloudC.value.copy(L(P.cloudC)).lerp(L(B.cloudC),k);
-    U.uSkyP.value.set(lerp(P.stars,B.stars,k),lerp(P.clouds,B.clouds,k),P.ecl,lerp(P.sunI,B.sunI,k)); U.uAur.value.w=lerp(P.aur||0,B.aur||0,k); if(sunTo) U.uSun.value.copy(sun0).lerp(V3(...sunTo),k).normalize();
+    U.uSkyP.value.set(lerp(P.stars,B.stars,k),lerp(P.clouds,B.clouds,k),P.ecl,lerp(P.sunI,B.sunI,k)); U.uAur.value.w=lerp(P.aur||0,B.aur||0,k); U.uSunR.value=lerp(P.sunR,B.sunR,k); if(sunTo) U.uSun.value.copy(sun0).lerp(V3(...sunTo),k).normalize();
     if(env.OU){ env.OU.uDeep.value.copy(L(P.deep)).lerp(L(B.deep),k); env.OU.uShal.value.copy(L(P.shal)).lerp(L(B.shal),k); }
     scene.fog.color.copy(U.uHor.value).multiplyScalar(.8); dl.color.copy(U.uSunC.value); dl.intensity=lerp(P.ecl?.5:P.sunI*1.6,B.sunI*1.6,k); dl.position.copy(U.uSun.value).multiplyScalar(300); hemi.intensity=lerp(P.amb,B.amb,k); hemi.color.copy(U.uZen.value).lerp(U.uHor.value,.5).multiplyScalar(3); env.iblK=Math.max(.05,hemi.intensity/Math.max(.05,amb0)); };
   return env; };

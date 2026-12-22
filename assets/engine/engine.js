@@ -80,14 +80,17 @@ function patch(m,env){ const sw=m.userData.swim, wi=m.userData.wind, dt=m.userDa
      gl_FragColor.rgb*=exp(-wd*uWP.y*vec3(1.,.28,.1)); gl_FragColor.rgb=mix(waterCol(wv/max(wd,1e-4)),gl_FragColor.rgb,exp(-pow(wd*uWP.x,1.35))); }`);
    s.fragmentShader=f; }; m.needsUpdate=true; }
 function dress(sc,scene,env){ if(!R) return; const mats=new Set(); scene.traverse(o=>{ if(!o.isMesh) return; const ms=Array.isArray(o.material)?o.material:[o.material]; ms.forEach(m=>{ mats.add(m); if(m.isMeshStandardMaterial&&!m.transparent&&!o.userData.far&&sc.shadows!==false){ o.castShadow=o.userData.cast!==false; o.receiveShadow=true; } }); });
-  if(env&&env.ibl&&pmrem&&sc.ibl!==0){ try{ const s=new THREE.Scene(), d=new THREE.Mesh(new THREE.SphereGeometry(1,32,16),env.ibl()); d.frustumCulled=false; s.add(d); scene.environment=pmrem.fromScene(s,0,.1,10).texture; }catch(e){ fail('sky light: '+e.message); } }
+  if(env&&env.ibl&&pmrem&&sc.ibl!==0){ try{ const s=new THREE.Scene(), d=new THREE.Mesh(new THREE.SphereGeometry(1,32,16),env.ibl()); d.frustumCulled=false; s.add(d); const pm=pmrem.fromScene(s,0,.1,10); scene.environment=pm.texture; scene.userData.pm=pm; d.geometry.dispose(); }catch(e){ fail('sky light: '+e.message); } }
   if(env) env.lit=[]; mats.forEach(m=>{ if(m.isMeshStandardMaterial&&m.envMapIntensity===1) m.envMapIntensity=sc.ibl===undefined?(env&&env.water?.6:Math.max(.6,1.9-1.2*((env&&env.P&&env.P.amb)||0))):sc.ibl; patch(m,env); if(env&&m.isMeshStandardMaterial) env.lit.push([m,m.envMapIntensity]); });
   if(env&&env.dl&&sc.shadows!==false){ const l=env.dl; l.castShadow=true; l.shadow.mapSize.set(2048,2048); l.shadow.bias=-.0004; l.shadow.radius=2.2; scene.add(l.target); } }
 function shadowFit(sc,env,cam,look){ const l=env.dl; if(!l||!l.castShadow) return; const d=cam.position.distanceTo(look), e=Math.max(14,Math.min(150,d*.95)), S=env.U.uSun.value; _v.set(S.x,Math.max(S.y,.1),S.z).normalize(); const c=l.shadow.camera; c.left=c.bottom=-e; c.right=c.top=e; c.near=.5; c.far=e*5; c.updateProjectionMatrix(); l.shadow.normalBias=e*.0022; l.target.position.copy(look); l.position.copy(look).addScaledVector(_v,e*2.5); l.target.updateMatrixWorld(); R.shadowMap.needsUpdate=true; }
 /* ---------- worlds ---------- */
+/* long talks: scenes more than three away from the current one are freed and rebuilt if you come back */
+function free(sc){ const w=sc.rt; if(!w) return; const T=new Set(), M=new Set(); w.scene.traverse(o=>{ if(o.geometry) o.geometry.dispose(); if(o.isInstancedMesh&&o.dispose) o.dispose(); if(o.material) (Array.isArray(o.material)?o.material:[o.material]).forEach(m=>M.add(m)); if(o.customDepthMaterial) M.add(o.customDepthMaterial); if(o.shadow&&o.shadow.map){ o.shadow.map.dispose(); o.shadow.map=null; } });
+  M.forEach(m=>{ for(const k in m){ const v=m[k]; if(v&&v.isTexture) T.add(v); } m.dispose(); }); T.forEach(t=>{ if(t!==rtR.texture&&t!==w.scene.environment) t.dispose(); }); if(w.pm) w.pm.dispose(); sc.rt=undefined; }
 function world(sc){ if(sc.rt!==undefined) return sc.rt; try{ const scene=new THREE.Scene(); scene.background=L(sc.bg===undefined?INK:sc.bg);
     if(sc.fog&&sc.fog[1]) scene.fog=new THREE.FogExp2(L(sc.fog[0]),sc.fog[1]); if(sc.fogLin) scene.fog=new THREE.Fog(L(sc.fogLin[0]),sc.fogLin[1],sc.fogLin[2]);
-    const camera=new THREE.PerspectiveCamera(40,1,sc.near||.3,sc.far||2500); const api=sc.build({scene,camera})||{}; dress(sc,scene,api.env); sc.rt={scene,camera,update:api.update,env:api.env}; }
+    const camera=new THREE.PerspectiveCamera(40,1,sc.near||.3,sc.far||2500); const api=sc.build({scene,camera})||{}; dress(sc,scene,api.env); sc.rt={scene,camera,update:api.update,env:api.env,pm:scene.userData.pm}; }
   catch(e){ fail('scene '+sc.id+': '+e.message); sc.rt=null; } return sc.rt; }
 const _a=new THREE.Vector3(), _b=new THREE.Vector3(), _v=new THREE.Vector3(), _o=new THREE.Vector3(), _w=new THREE.Vector3(), _r=new THREE.Vector3(), _pl=new THREE.Vector3(); let roll=0, ptx=0, pty=0, psx=0, psy=0;
 function aim(sc,w,s){ const c=sc.cams, cam=w.camera; _a.fromArray(c[0].p); _b.fromArray(c[0].l); let f=c[0].f;
@@ -119,6 +122,7 @@ function go(i,back,instant){ if(i<0||i>=SC.length||i===cur) return; const old=cu
   cur=i; st=fresh(SC[i],back||instant===2); secs[i].hidden=false; MUSIC.want(SC[i]);
   const wait=instant?0:back?250:RM?100:800; $('ttl').textContent=''; setTimeout(()=>{ if(my===token) apply(); },wait);
   if(R&&SC[i+1]&&!SHOT) setTimeout(()=>{ if(my===token) world(SC[i+1]); },2500);
+  if(R&&!SHOT) setTimeout(()=>{ if(!tr) SC.forEach((s,j)=>{ if(s.rt&&Math.abs(j-cur)>3) free(s); }); },2300);
   try{ history.replaceState(null,'','#s'+(i+1)); }catch(e){} }
 function next(){ const sc=SC[cur]; if(st.bi<sc.beats.length-1){ st.bi++; apply(); } else go(cur+1); }
 function prev(){ if(st.bi>0){ st.bi--; apply(); } else go(cur-1,true); }
@@ -177,6 +181,7 @@ addEventListener('pointermove',wake); addEventListener('keydown',wake); wake();
 addEventListener('resize',layout);
 addEventListener('hashchange',()=>{ const m=/^#s(\d+)$/.exec(location.hash); if(m) go(+m[1]-1,false); });
 
+window.scenecraft={renderer:R,scenes:SC,music:MUSIC};
 /* ---------- start ---------- */
 layout();
 let first=0; const m=/^#s(\d+)$/.exec(location.hash); if(m) first=Math.min(SC.length-1,Math.max(0,+m[1]-1));
