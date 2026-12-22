@@ -220,7 +220,7 @@ def main():
     w = ['/* Made by portfolio.py. Style: %s. Edit freely, then: scripts/build.sh out/portfolio.html "%s" <this file> */\n' % (o.style, name.replace('*/', '')),
          'Object.assign(THEME,{ink:0x%s,paper:0xfbf8f2,accent:0x%s,accent2:0x%s,soft:0xf0ece4,display:%s,weight:%d,body:%s});\n' % (s['ink'], s['accent'], s['accent2'], json.dumps(s['display']), s['weight'], json.dumps(s['body']))]
     if not o.no_music:
-        w.append("MUSIC.theme='%s'; MUSIC.ambient='%s'; MUSIC.volume=.4;\n" % (s['music'], s['amb']))
+        w.append("MUSIC.theme='%s'; MUSIC.ambient='%s'; MUSIC.volume=.32;\n" % (s['music'], s['amb']))
     size = 168 if len(name) < 13 else 130 if len(name) < 20 else 100
     w.append(scene(s['open'], dict(tags=[]), dict(id='open', title=name, kind=0, foot=True, beats=beats(['Say hello. ' + (role or ''), 'What you do, in one sentence.', 'Move on to the work when you are ready.']),
              layers=[dict(b=[0, 2], z='bl', h='<h1 style="font-size:%dpx;max-width:1300px">%s</h1>%s' % (size, esc(name), '<p class="lede" style="margin-top:22px;max-width:900px" data-b="0">%s</p>' % esc(role) if role else ''))])))

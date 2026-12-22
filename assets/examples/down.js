@@ -3,7 +3,7 @@
    It shows the newer parts of the kit: its own typefaces, the depth meter, 3D lettering, K.under, the dive transition,
    and library worlds mixed with four worlds designed only for this subject. Sources are in the speaker notes. */
 Object.assign(THEME,{ink:0x04121c,paper:0xf3f8f7,accent:0xffb52e,accent2:0x5fe0e6,soft:0xe3eef0,display:'Barlow Condensed',weight:600,body:'Barlow',mono:'Barlow Semi Condensed'});
-MUSIC.theme='ocean'; MUSIC.ambient='deep'; MUSIC.volume=.4;
+MUSIC.theme='ocean'; MUSIC.ambient='deep'; MUSIC.volume=.32;
 Object.assign(METER,{max:10935,unit:'m',label:'Depth'});
 
 /* ---------- models used only here ---------- */

@@ -4,6 +4,7 @@ const THEME={ink:0x08070d,paper:0xf2ede4,accent:0xff6b2c,accent2:0x4fb8ff};
 /* Type (optional): Object.assign(THEME,{display:'Barlow Condensed',weight:600,body:'Barlow',mono:'IBM Plex Mono'}). Any Google font; the engine loads it. */
 /* Meter (optional): METER.max=10935; METER.unit='m'; METER.label='Depth'; then give scenes meter:[v0,v1,...], one value per camera pose. */
 const METER={max:0,unit:'',label:'',down:true};
+const PLAY={auto:false,preload:0,title:''};
 const INK=THEME.ink, PAPER=THEME.paper, EMBER=THEME.accent, ICE=THEME.accent2;
 /* Every scene file pushes its scenes here, in talk order. */
 const SC=[];

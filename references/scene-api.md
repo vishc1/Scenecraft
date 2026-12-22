@@ -46,6 +46,9 @@ Typefaces: `Object.assign(THEME,{display:'Barlow Condensed',weight:600,body:'Bar
 | `shadows` | `false` turns off shadows from the sun |
 | `parallax` | how far the view leans with the mouse, default .028; 0 for none |
 | `arc` | `false` makes camera moves straight. By default they swing round the look point, so they never pass through the subject |
+| `cut` | length of the transition into this scene in seconds (default 1.7); about .95 for fast cuts |
+| `blur` | `0` turns off motion blur for this scene |
+| beat `hold`, `stop` | seconds a beat stays up during autoplay; `stop:true` makes autoplay wait there |
 | `music`, `ambient` | tune and background sound for this scene, see music.md |
 | `near` | camera near plane, default .3 |
 | `beats` | array of `{dur, note}`; `dur` is seconds for that beat's animation; max 4 beats |
@@ -169,3 +172,17 @@ Right arrow, space or click advances; left arrow goes back; N speaker notes with
 `page.local.html?shot=<id>.<beat>.<time>` jumps to that scene with all beats up to `<beat>` finished and the clock at `<time>` seconds (default 9), hides the controls, and prints any shader or build error on the page in red. `scripts/shot.sh` wraps this with headless Chromium on a software renderer, or on the GPU on a Mac, where a still takes about a second. `SOFT=1` forces the software renderer (10 to 30 seconds a shot). Run them one after another on someone's own computer; in parallel only on a machine you know is idle.
 
 A second form, `?shot=<id>:<beat>:<time>:<fraction>`, uses colons so the time can be fractional, and freezes the current beat part-way (fraction 0 to 1). `scripts/gif.sh <page> <id> <beats> <out.gif>` uses it to render a whole scene in motion: every beat from start to finish while the clock runs. Use it to check camera moves and staged reveals, which stills cannot show.
+
+## An opening that plays by itself
+
+For a trailer, a landing page or a talk that starts before the speaker does:
+
+```js
+PLAY.auto=true; PLAY.preload=11; PLAY.title='Name on the loading cover';
+```
+
+The first `preload` scenes are built behind a short cover, then the talk runs by itself using each beat's `hold`, until a beat with `stop:true`. Give those scenes `cut:.95`, one short line each, and open on the most striking picture. Browsers keep sound off until a click, so a "Tap for sound" button appears. `assets/examples/gallery.js` starts with a 40-second example.
+
+## Motion, built in
+
+Camera moves settle slowly and get motion blur, a held shot keeps drifting in, and `W5.person` and `W5.beast` take steps when you move them, in time with the distance covered. Move them by changing `position` (or the instance matrix) in `update`; do not animate the legs yourself. The next scene is drawn once in advance, so it does not stutter when it appears.
