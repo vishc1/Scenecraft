@@ -4,7 +4,7 @@ Contents: files and load order · theme · scene fields · beats and state · te
 
 ## Files and load order
 
-`build.sh` concatenates, inside one script tag: `kit.js`, `env.js`, `music.js`, the world library (`worlds.js` to `worlds7.js` and `props.js`), then your scene files in the order given, then `engine.js` in a second tag. Everything shares one global scope. Scene order in the talk is the order of `SC.push` calls.
+`build.sh` concatenates, inside one script tag: `kit.js`, `env.js`, `music.js`, the world library (`worlds.js` to `worlds9.js` and `props.js`), then your scene files in the order given, then `engine.js` in a second tag. Everything shares one global scope. Scene order in the talk is the order of `SC.push` calls.
 
 Your scene files can define their own top-level `const` helpers. Names already taken: `SC, THEME, INK, PAPER, EMBER, ICE, L, hdr, V3, RNG, lerp, clamp01, NZ, K, setI, ext, SKYS, SKY_GL, WAVE_GL, jhash, jnoise, jfbm, W2, W4, W5, W6, TW4, WD, LB, MUSIC, MT, Band, WATER, METER, WORLDS, finish, seaWorld`, and the scratch objects `_m _q _s _p _e _c`.
 

@@ -6,7 +6,7 @@ Turns any topic into a cinematic 3D talk: every slide is a live world with a fly
 
 **[See a live talk built with it: The Intelligence Explosion](https://claude.ai/artifact/J4SyaHXBnjDKvprNXqGWYJ)** (14 scenes; right arrow or click to advance, `N` for speaker notes).
 
-Scenecraft is a skill for [Claude Code](https://claude.com/claude-code). It gives Claude a tested 3D engine, an environment kit and a library of seventy-four ready-made worlds, so its effort goes into your story instead of the plumbing. You can also use it by hand.
+Scenecraft is a skill for [Claude Code](https://claude.com/claude-code). It gives Claude a tested 3D engine, an environment kit and a library of ninety ready-made worlds, so its effort goes into your story instead of the plumbing. You can also use it by hand.
 
 ## See what it makes
 
@@ -69,7 +69,7 @@ Built in:
 - Speaker notes, an overview, full screen, keyboard and swipe controls
 - Phone layout, reduced-motion support, and automatic resolution scaling on slow GPUs
 
-## Seventy-four ready-made worlds
+## Ninety ready-made worlds
 
 | | |
 |---|---|
@@ -79,6 +79,11 @@ Built in:
 | ![A volcano erupts and its lava reaches the sea](docs/volcano.gif) | ![A pagoda lights up floor by floor, then lanterns float past](docs/pagoda.gif) |
 | ![Books slide off the shelves and fly through a library](docs/library.gif) | ![A city lights up and fireworks start](docs/skyline.gif) |
 | ![A family of elephants walks past at sunset](docs/savanna.gif) | ![A concert stage lights up](docs/stage.gif) |
+| ![A dragon flies in and breathes fire](docs/dragon.gif) | ![A black hole bends the starlight behind it](docs/blackhole.gif) |
+| ![Gondolas glide down a canal in Venice](docs/venice.gif) | ![A neon road into a striped sun](docs/synthwave.gif) |
+| ![A DNA helix unzips and becomes two](docs/dna.gif) | ![Crystals light up around an underground lake](docs/cave.gif) |
+
+![Sixteen newest: black hole, sky islands, dragon, dinosaurs, neon road, megacity, DNA, chip, Paris, Venice, steam train, stadium, Christmas, pirates, cave, flight](docs/gallery5.jpg)
 
 ![Thirty places: Japan, home, nature, landmarks, space](docs/gallery4.jpg)
 
@@ -188,7 +193,7 @@ To share a world you built, give it the library shape (`WORLDS.name = (options) 
 |---|---|
 | `SKILL.md` | The instructions Claude follows: story first, one visual idea per scene, build, look at every scene, publish |
 | `assets/engine/` | The engine, the environment kit (ocean, skies, land, under water) and the music |
-| `assets/library/` | The seventy-four ready-made worlds, and `props.js`: ground, trees, houses, people, weather |
+| `assets/library/` | The ninety ready-made worlds, and `props.js`: ground, trees, houses, people, weather |
 | `assets/examples/` | `starter-any-topic.js` (a blank four-scene talk), `gallery.js` (every world), `down.js` (the showcase talk), `example-scenes.js` (three finished scenes) |
 | `scripts/build.sh` | Assembles one HTML file from the engine and your scene files |
 | `scripts/portfolio.py` | Turns pictures, a portfolio.md or a GitHub name into a talk |

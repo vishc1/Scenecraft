@@ -16,7 +16,7 @@ h=rd(E+'/head.html').replace('{{TITLE}}',html.escape(title)); cut=h.index('</sty
 meta='<meta name="claude:search" content="%s">\n'%html.escape(search,quote=True) if search else ''
 t=h.index('</title>')+8
 head=h[:t]+'\n'+meta+h[t:cut].replace('<style>','<style>[hidden]{display:none!important}\n',1); L=E+'/../library/'
-js='\n'.join(rd(p) for p in [E+'/kit.js',E+'/env.js',E+'/music.js',L+'worlds.js',L+'worlds2.js',L+'worlds3.js',L+'worlds4.js',L+'props.js',*[L+f for f in ('worlds5.js','worlds6.js','worlds7.js') if os.path.exists(L+f)],*scenes])
+js='\n'.join(rd(p) for p in [E+'/kit.js',E+'/env.js',E+'/music.js',L+'worlds.js',L+'worlds2.js',L+'worlds3.js',L+'worlds4.js',L+'props.js',*[L+f for f in ('worlds5.js','worlds6.js','worlds7.js','worlds8.js','worlds9.js') if os.path.exists(L+f)],*scenes])
 open(out,'w',encoding='utf-8').write('<!doctype html>\n<html lang="en"><head><meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n'+head+'\n</head><body>'+h[cut:]+'<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>\n<script>\n'+js+'\n</script>\n<script>\n'+rd(E+'/engine.js')+'\n</script>\n</body></html>\n')
 PY
 LOCAL="${OUT%.html}.local.html"; cp "$OUT" "$LOCAL"

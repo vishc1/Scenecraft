@@ -1,6 +1,6 @@
 # The world library
 
-`assets/library/worlds.js` is included in every build. It holds fourteen ready-made worlds, and `assets/library/worlds2.js` (also included in every build) and `worlds3.js` hold twelve more each, `worlds4.js` holds six under water, and `worlds5.js` to `worlds7.js` hold thirty places on land and in space: seventy-four in all. A world is the 3D half of a scene: camera poses, the `build` function, labels pinned to 3D points, and framing. You supply the other half: id, title, beats, text.
+`assets/library/worlds.js` is included in every build. It holds fourteen ready-made worlds, and `assets/library/worlds2.js` (also included in every build) and `worlds3.js` hold twelve more each, `worlds4.js` holds six under water, and `worlds5.js` to `worlds7.js` hold thirty places on land and in space, `worlds8.js` holds eight impossible or very small ones, and `worlds9.js` holds eight famous places and big moments: ninety in all. A world is the 3D half of a scene: camera poses, the `build` function, labels pinned to 3D points, and framing. You supply the other half: id, title, beats, text.
 
 See them all: `scripts/build.sh out/gallery.html "World gallery" assets/examples/gallery.js`, then open `out/gallery.local.html`. `assets/examples/gallery.js` is also the shortest example of using each one.
 
@@ -110,10 +110,26 @@ All have 3 beats unless noted. The last column is the tune `MUSIC.theme='auto'` 
 | `moonbase` | A lander, an astronaut plants a flag, the Earth rises | perspective, firsts | space |
 | `farm` | Bare soil, rows of crops, then harvest with a tractor | results over time, seasons | sunny |
 | `gallery` | An exhibition hall that hangs pictures. `items:[{src,title}]`, 1 to 4, one per beat | portfolios, products, photos | lofi |
+| `blackhole` | A black hole that bends the starlight behind it. The disk lights, then a star is pulled in. 1 label | big ideas, points of no return | space |
+| `skyislands` | Green islands above the clouds; rope bridges grow between them, then an airship arrives. 3 labels | connecting teams or ideas | adventure |
+| `dragon` | A dragon circles over snowy peaks, comes in close, breathes fire. 1 label. `color`, `wing` | risks, rivals, courage | epic |
+| `dinosaurs` | Long-necks walk through a warm valley; then a hunter steps out. 2 labels | extinction, giants, old ways | adventure |
+| `synthwave` | A neon grid road into a striped sun; the car hits full speed past a glowing skyline. `color`, `color2`, `car` | launches, momentum, the eighties | neon |
+| `megacity` | A canyon of towers; flying traffic switches on, then a giant fish of light swims through. `signs:[...]` | AI, scale, the far future | neon |
+| `dna` | A double helix turns, unzips, and each half builds its missing side. 3 labels | biology, copying | wonder |
+| `chip` | A dark circuit board; signals race along the tracks, then the processor lights. 1 label. `name:'CORE'`, `color` | AI, computing, how it works | neon |
+| `paris` | The iron tower over the river turns gold from the ground up, then sparkles | travel, romance, landmarks | jazz |
+| `venice` | A canal; gondolas glide through, then evening lights every window | travel, culture | calm |
+| `train` | An empty stone viaduct, a steam train crosses, evening with lit windows. `cars`, `color` | journeys, progress | adventure |
+| `stadium` | Floodlights come on, then the ball goes in and the crowd erupts. `screen:['GOAL']`, `colors:[a,b]` | winning, teams | epic |
+| `christmas` | A snowy square; the tree lights climb to the star, a sleigh crosses the moon | holidays, thanks, year-end | winter |
+| `pirates` | A tall ship at anchor, the sails drop and fill, then a broadside | adventure, taking on a rival | adventure |
+| `cave` | One lantern on an underground lake; crystals wake up, then daylight falls through the roof. `colors:[a,b,c]` | discovery, hidden value | wonder |
+| `flight` | An airliner over the clouds at golden hour, then night with its cabin lit. `color` paints the tail | travel, going global | calm |
 
 Pass `tags:[]` to remove their default labels, or `labels:[...]` to replace them.
 
-Layout notes: most worlds put the subject right of centre and expect text in `tl` and `bl`. `monoliths`, `blocks`, `ribbons` and `pier` fill the width, so keep text to the top-left. `city`, `gyro` and several others already set a scrim. `gates` is centred (no `shift`), so keep its text to the top-left. The places in `worlds5.js` to `worlds7.js` keep their subject right of centre, so text goes bottom-left (they set `foot`, a dark backing there) or top-left. The worlds in `worlds2.js` and `worlds3.js` share small helpers under `W2` (a rock plinth, far islands, a segment placer); copy the ones you need along with a world.
+Layout notes: most worlds put the subject right of centre and expect text in `tl` and `bl`. `monoliths`, `blocks`, `ribbons` and `pier` fill the width, so keep text to the top-left. `city`, `gyro` and several others already set a scrim. `gates` is centred (no `shift`), so keep its text to the top-left. The places in `worlds5.js` to `worlds9.js` keep their subject right of centre, so text goes bottom-left (they set `foot`, a dark backing there) or top-left. The worlds in `worlds2.js` and `worlds3.js` share small helpers under `W2` (a rock plinth, far islands, a segment placer); copy the ones you need along with a world.
 
 ## Changing a world
 

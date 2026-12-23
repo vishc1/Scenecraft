@@ -22,24 +22,47 @@ const ad=(world,lines,holds,opts,extra)=>SC.push(Object.assign({},WORLDS[world](
   beats:holds.map((s,i)=>({dur:Math.min(2.6,s+.5),hold:s,note:'The opening plays by itself. Press A to pause or continue.'})),
   layers:lines.map((h,i)=>h&&{b:[i,(n=>n<0?holds.length-1:i+n)(lines.slice(i+1).findIndex(Boolean))],z:'bl',h:'<h1 style="font-size:132px;max-width:1250px">'+h+'</h1>'}).filter(Boolean)},extra||{}));
 ad('torii',['This is a slide.',null],[1.3,2.9]);
-ad('tokyo',['So is this.',null,null],[.8,1.4,2.5]);
-ad('whale',['And this.',null],[.9,3.1]);
+ad('blackhole',['So is this.',null,null],[1.1,1.7,2.4]);
+ad('dragon',['And this.',null,null],[.9,1.5,2.7]);
 ad('volcano',['Every click<br>sets something off.',null,null],[1.2,1.9,2.6]);
 ad('pagoda',['Your points light up,<br>one by one.',null,null],[1.2,1.9,2.6]);
-ad('galaxy',['Explain anything.',null,null],[.8,1.3,2.9]);
-ad('cabin',['Set any mood.',null,null],[1.1,1.5,3]);
-ad('library',['Teach it.',null,null],[.9,1.3,2.6]);
-ad('skyline',['Launch it.',null,null],[.8,1.7,3.2]);
+ad('dna',['Explain anything.',null,null],[.9,1.6,2.7]);
+ad('venice',['Go anywhere.',null,null],[.9,1.8,2.6]);
+ad('synthwave',['Set any mood.',null,null],[.9,1.7,2.6]);
+ad('skyline',['Launch it.',null,null],[.8,1.7,3]);
+ad('stadium',['Win the room.',null,null],[.8,1.5,2.7]);
 ad('stage',['Just ask Claude.',null],[.9,3.6],{screen:['Your talk','made by describing it']});
 PLAY.auto=true; PLAY.preload=SC.length+1; PLAY.title='Scenecraft';
 SC.push({...WORLDS.sea({tags:[]}),id:'hello',title:'Scenecraft',kind:0,foot:true,scrimS:false,music:'adventure',ambient:null,beats:[{dur:3,stop:true,note:'Click or press the right arrow to see every world, then every sky. O shows the full list. M turns the music on or off. A plays by itself.'}],
-  layers:[{b:[0,0],z:'bl',h:'<h1>Scenecraft</h1><p class="lede" style="margin-top:20px;color:var(--paper);max-width:980px">74 worlds, 27 skies, 16 tunes. Free and open source, for Claude Code.</p><p class="body" style="margin-top:18px;color:var(--paper)">Click to walk through all of them, or press O to jump.</p>'}]});
+  layers:[{b:[0,0],z:'bl',h:'<h1>Scenecraft</h1><p class="lede" style="margin-top:20px;color:var(--paper);max-width:980px">90 worlds, 27 skies, 16 tunes. Free and open source, for Claude Code.</p><p class="body" style="margin-top:18px;color:var(--paper)">Click to walk through all of them, or press O to jump.</p>'}]});
 
 part='Japan';
 show('torii','A path through the gates',3);
 show('pagoda','Light, floor by floor',3);
 show('tokyo','A street in the rain',3);
 show('zen','One calm idea',3);
+
+part='Impossible places';
+show('blackhole','No way back',3);
+show('skyislands','Islands in the sky',3);
+show('dragon','Something to face',3);
+show('dinosaurs','The old giants',3);
+show('synthwave','Full speed ahead',3);
+show('megacity','A city of the future',3);
+show('cave','What was hidden',3);
+
+part='Famous places and big moments';
+show('paris','The tower lights up',3);
+show('venice','A slower way',3);
+show('train','On the way',3);
+show('stadium','The winning moment',3);
+show('christmas','A holiday square',3);
+show('pirates','Under full sail',3);
+show('flight','Above the clouds',3);
+
+part='How things work';
+show('dna','One becomes two',3);
+show('chip','Inside the machine',3);
 
 part='Nature';
 show('island','A place of your own',3);
