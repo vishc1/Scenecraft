@@ -6,7 +6,7 @@ Turns any topic into a cinematic 3D talk: every slide is a live world with a fly
 
 **[See a live talk built with it: The Intelligence Explosion](https://claude.ai/artifact/J4SyaHXBnjDKvprNXqGWYJ)** (14 scenes; right arrow or click to advance, `N` for speaker notes).
 
-Scenecraft is a skill for [Claude Code](https://claude.com/claude-code). It gives Claude a tested 3D engine, an environment kit and a library of ninety ready-made worlds, so its effort goes into your story instead of the plumbing. You can also use it by hand.
+Scenecraft is a skill for [Claude Code](https://claude.com/claude-code) that also works in [Codex](https://developers.openai.com/codex/skills). It gives the AI a tested 3D engine, an environment kit and a library of ninety ready-made worlds, so its effort goes into your story instead of the plumbing. You can also use it by hand.
 
 ## See what it makes
 
@@ -115,7 +115,13 @@ Each is one line to use, and you can add your own. See [references/worlds.md](re
 git clone https://github.com/vishc1/Scenecraft ~/.claude/skills/scenecraft
 ```
 
-**2. Ask Claude Code for a talk**
+Using Codex? Clone it here instead, then start your request with `$scenecraft`:
+
+```sh
+git clone https://github.com/vishc1/Scenecraft ~/.agents/skills/scenecraft
+```
+
+**2. Ask for a talk**
 
 > Make me a cinematic 3D talk about how coral reefs die and recover, about ten scenes.
 
